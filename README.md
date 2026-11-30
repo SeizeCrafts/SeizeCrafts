@@ -1,23 +1,6 @@
-# Template
-This is where she makes a mod.
+## SeizeCrafts
 
-<img src="logo.png" width="150" alt="the mod's logo" />
 
-*Update logo.png to change your mod's icon (please)*
+# Information
 
-## Getting started
-We recommend heading over to [the getting started section on our docs](https://docs.geode-sdk.org/getting-started/) for useful info on what to do next.
-
-## Build instructions
-For more info, see [our docs](https://docs.geode-sdk.org/getting-started/create-mod#build)
-```sh
-# Assuming you have the Geode CLI set up already
-geode build
-```
-
-# Resources
-* [Geode SDK Documentation](https://docs.geode-sdk.org/)
-* [Geode SDK Source Code](https://github.com/geode-sdk/geode/)
-* [Geode CLI](https://github.com/geode-sdk/cli)
-* [Bindings](https://github.com/geode-sdk/bindings/)
-* [Dev Tools](https://github.com/geode-sdk/DevTools)
+This Geode/Geometry Dash Mod Is Kinda Like The [Geometry Dash 2.3/+](https://github.com/SeizeCrafts/Geometry-Dash-2.3) Mod, But Its Better! I Am Learning How To Code And Make My Mods Better! Im Focused On Making Modpacks, Which are mods combined into one. Thus Mod SeizeCrafts Will Hold Every Idea I Have For A Mod!
