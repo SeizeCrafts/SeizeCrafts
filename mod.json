@@ -6,11 +6,11 @@
         "ios": "2.2091",
         "android": "2.2091"
     },
-    "id": "areskai2026.mod-menu",
-    "name": "Modpack Menu",
-    "version": "v1.0.0",
+    "id": "areskai2026.geometry-dash-plus",
+    "name": "Geometry Dash +",
+    "version": "v1.2.0",
     "developer": "areskai2026",
-    "description": "100+ utility, gameplay, visual, bypass, and creator settings.",
+    "description": "Geometry Dash + modpack menu with 100+ gameplay, visual, bypass, and creator settings.",
     "settings": {
         "header-ui": { "type": "title", "name": "Menu & Interface" },
         "show-floating-btn": { "type": "bool", "name": "Show + Button", "default": true },
