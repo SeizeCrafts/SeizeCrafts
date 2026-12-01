@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
 
@@ -16,9 +17,8 @@ protected:
 
     bool init() override {
         if (!Popup::init(390.f, 265.f)) return false;
-        this->setTitle("areskai2026 Modpack (105 Settings)");
+        this->setTitle("Geometry Dash + (v1.2.0)");
 
-        // Quick-jump category filter bar
         auto tabMenu = CCMenu::create();
         tabMenu->setPosition({195.f, 218.f});
         tabMenu->setContentSize({365.f, 24.f});
@@ -46,7 +46,6 @@ protected:
         }
         tabMenu->updateLayout();
 
-        // Dark backdrop for scrollable list
         auto listBg = CCLayerColor::create({0, 0, 0, 95}, 355.f, 182.f);
         listBg->setPosition({17.5f, 16.f});
         m_mainLayer->addChild(listBg);
