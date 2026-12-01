@@ -1,0 +1,64 @@
+name: Build Geometry Dash +
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Win64
+            os: windows-latest
+          - target: MacOS
+            os: macos-latest
+          - target: iOS
+            os: macos-latest
+          - target: Android32
+            os: ubuntu-latest
+          - target: Android64
+            os: ubuntu-latest
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Geode mod (${{ matrix.target }})
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: ${{ matrix.target }}
+          combine: true
+
+      - name: Upload ${{ matrix.target }} build
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.target }}
+          path: ${{ steps.build.outputs.build-output }}
+
+  combine:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download platform builds
+        uses: actions/download-artifact@v4
+        with:
+          path: builds
+
+      - name: Combine into universal .geode file
+        id: combine
+        uses: geode-sdk/build-geode-mod/combine@main
+        with:
+          paths: builds/**/*.geode
+
+      - name: Upload Geometry Dash + v1.2.0
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-dash-plus-v1.2.0
+          path: ${{ steps.combine.outputs.build-output }}
