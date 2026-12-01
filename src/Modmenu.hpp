@@ -2,118 +2,57 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
+#include <Geode/loader/SettingV3.hpp>
 #include <vector>
 #include <string>
+#include <algorithm>
 
 using namespace geode::prelude;
-
-struct ModFeature {
-    std::string id;
-    std::string name;
-    std::string category; // "Player", "Visual", "Bypass", "Creator"
-    bool isSlider = false;
-    float minVal = 0.f;
-    float maxVal = 10.f;
-    float defaultVal = 1.f;
-};
 
 class ModMenu : public Popup {
 protected:
     ScrollLayer* m_scrollLayer = nullptr;
-    std::string m_currentCategory = "All";
-
-    // Define your 100+ settings here (easily expandable)
-    static std::vector<ModFeature> getFeatures() {
-        std::vector<ModFeature> list = {
-            // --- Player (1-30) ---
-            {"noclip", "Noclip", "Player"},
-            {"noclip-tint", "Noclip Tint on Death", "Player"},
-            {"jump-hack", "Jump Hack (Infinite Jump)", "Player"},
-            {"freeze-player", "Freeze Player", "Player"},
-            {"auto-clicker", "Auto Clicker", "Player"},
-            {"frame-stepper", "Frame Stepper", "Player"},
-            {"instant-mirror", "Instant Mirror Portal", "Player"},
-            {"no-mirror", "Disable Mirror Portal", "Player"},
-            {"force-platformer", "Force Platformer Mode", "Player"},
-            {"mini-mode", "Force Mini Mode", "Player"},
-            {"dual-mode", "Force Dual Mode", "Player"},
-            {"speedhack", "Speedhack Multiplier", "Player", true, 0.1f, 5.0f, 1.0f},
-            {"gravity-scale", "Gravity Multiplier", "Player", true, 0.1f, 3.0f, 1.0f},
-            // --- Visual (31-60) ---
-            {"show-hitboxes", "Show Hitboxes", "Visual"},
-            {"hitboxes-on-death", "Show Hitboxes on Death", "Visual"},
-            {"no-trail", "Hide Player Trail", "Visual"},
-            {"force-trail", "Force Player Trail Always", "Visual"},
-            {"no-particles", "Disable Particles", "Visual"},
-            {"no-glow", "Disable Object Glow", "Visual"},
-            {"no-pulse", "Disable Audio Pulses", "Visual"},
-            {"no-shake", "Disable Camera Shake", "Visual"},
-            {"no-bg", "Hide Background", "Visual"},
-            {"no-ground", "Hide Ground", "Visual"},
-            {"solid-wave-trail", "Solid Wave Trail", "Visual"},
-            {"wave-trail-size", "Wave Trail Size", "Visual", true, 0.1f, 5.0f, 1.0f},
-            // --- Bypass (61-85) ---
-            {"practice-music", "Practice Music Sync", "Bypass"},
-            {"unlock-all-icons", "Unlock All Icons & Colors", "Bypass"},
-            {"main-levels-bypass", "Unlock Main Levels", "Bypass"},
-            {"vault-bypass", "Unlock All Vaults", "Bypass"},
-            {"copy-hack", "Level Copy Hack", "Bypass"},
-            {"no-password", "Bypass Level Passwords", "Bypass"},
-            {"verify-hack", "Verify Hack", "Bypass"},
-            {"custom-object-bypass", "Custom Object Limit Bypass", "Bypass"},
-            {"text-length-bypass", "Chat/Comment Length Bypass", "Bypass"},
-            {"character-filter-bypass", "Character Filter Bypass", "Bypass"},
-            // --- Creator & Misc (86-105+) ---
-            {"object-limit-bypass", "Editor Object Limit Bypass", "Creator"},
-            {"zoom-bypass", "Editor Zoom Bypass", "Creator"},
-            {"free-scroll", "Editor Free Scroll", "Creator"},
-            {"hide-ui", "Hide Gameplay UI", "Creator"},
-            {"auto-retry", "Instant Auto Retry", "Creator"},
-            {"instant-complete", "Instant Complete Level", "Creator"},
-            {"safe-mode", "Safe Mode (Block Progress)", "Creator"},
-            {"confirm-exit", "Confirm Level Exit", "Creator"}
-        };
-
-        // Example loop to auto-generate remaining custom slots up to 105+
-        for (int i = list.size() + 1; i <= 105; ++i) {
-            list.push_back({
-                "custom-hack-" + std::to_string(i),
-                "Custom Feature #" + std::to_string(i),
-                (i % 2 == 0) ? "Player" : "Visual"
-            });
-        }
-        return list;
-    }
+    std::string m_activeHeader = "All";
 
     bool init() override {
-        if (!Popup::init(380.f, 260.f)) return false;
-        this->setTitle("areskai2026 Mod Menu (100+ Settings)");
+        if (!Popup::init(390.f, 265.f)) return false;
+        this->setTitle("areskai2026 Modpack (105 Settings)");
 
-        // Category Tabs at the top
+        // Quick-jump category filter bar
         auto tabMenu = CCMenu::create();
-        tabMenu->setPosition({190.f, 215.f});
-        tabMenu->setContentSize({350.f, 24.f});
-        tabMenu->setLayout(RowLayout::create()->setGap(6.f));
+        tabMenu->setPosition({195.f, 218.f});
+        tabMenu->setContentSize({365.f, 24.f});
+        tabMenu->setLayout(RowLayout::create()->setGap(4.f));
         m_mainLayer->addChild(tabMenu);
 
-        for (const auto& cat : {"All", "Player", "Visual", "Bypass", "Creator"}) {
-            auto spr = ButtonSprite::create(cat, 50, true, "bigFont.fnt", "GJ_button_04.png", 20.f, 0.45f);
-            auto btn = CCMenuItemExt::createSpriteExtra(spr, [this, cat](CCObject*) {
-                m_currentCategory = cat;
+        std::vector<std::pair<std::string, std::string>> tabs = {
+            {"All", "All"},
+            {"UI", "Menu & Interface"},
+            {"Player", "Player & Gameplay"},
+            {"Visual", "Visuals & Hitboxes"},
+            {"HUD", "Info Labels & Overlays"},
+            {"Bypass", "Unlocks & Bypasses"},
+            {"Creator", "Editor & Creator Tools"},
+            {"System", "Performance & Audio"}
+        };
+
+        for (const auto& [shortName, fullHeader] : tabs) {
+            auto spr = ButtonSprite::create(shortName.c_str(), 40, true, "bigFont.fnt", "GJ_button_04.png", 18.f, 0.35f);
+            auto btn = CCMenuItemExt::createSpriteExtra(spr, [this, fullHeader](CCObject*) {
+                m_activeHeader = fullHeader;
                 this->populateList();
             });
             tabMenu->addChild(btn);
         }
         tabMenu->updateLayout();
 
-        // Background box for the scroll area
-        auto listBg = CCLayerColor::create({0, 0, 0, 90}, 340.f, 180.f);
-        listBg->setPosition({20.f, 18.f});
+        // Dark backdrop for scrollable list
+        auto listBg = CCLayerColor::create({0, 0, 0, 95}, 355.f, 182.f);
+        listBg->setPosition({17.5f, 16.f});
         m_mainLayer->addChild(listBg);
 
-        // Scrollable container for 100+ items
-        m_scrollLayer = ScrollLayer::create({340.f, 180.f});
-        m_scrollLayer->setPosition({20.f, 18.f});
+        m_scrollLayer = ScrollLayer::create({355.f, 182.f});
+        m_scrollLayer->setPosition({17.5f, 16.f});
         m_mainLayer->addChild(m_scrollLayer);
 
         this->populateList();
@@ -124,61 +63,109 @@ protected:
         auto content = m_scrollLayer->m_contentLayer;
         content->removeAllChildren();
 
-        auto features = getFeatures();
-        std::vector<ModFeature> filtered;
-        for (const auto& f : features) {
-            if (m_currentCategory == "All" || f.category == m_currentCategory) {
-                filtered.push_back(f);
+        auto mod = Mod::get();
+        auto keys = mod->getSettingKeys();
+
+        struct Entry {
+            std::string key;
+            std::shared_ptr<SettingV3> setting;
+            bool isTitle;
+        };
+
+        std::vector<Entry> visibleEntries;
+        std::string currentSection = "Menu & Interface";
+
+        for (const auto& key : keys) {
+            auto setting = mod->getSetting(key);
+            if (!setting) continue;
+
+            bool isTitle = (setting->getType() == "title");
+            if (isTitle) {
+                currentSection = setting->getDisplayName();
+            }
+
+            if (m_activeHeader == "All" || currentSection == m_activeHeader) {
+                visibleEntries.push_back({key, setting, isTitle});
             }
         }
 
         float rowHeight = 28.f;
-        float totalHeight = std::max(180.f, filtered.size() * rowHeight + 10.f);
-        content->setContentSize({340.f, totalHeight});
+        float totalHeight = std::max(182.f, visibleEntries.size() * rowHeight + 12.f);
+        content->setContentSize({355.f, totalHeight});
 
         float currentY = totalHeight - 18.f;
 
-        for (const auto& feat : filtered) {
-            auto rowMenu = CCMenu::create();
-            rowMenu->setPosition({0.f, currentY});
-            content->addChild(rowMenu);
+        for (const auto& entry : visibleEntries) {
+            std::string displayName = entry.setting->getDisplayName();
+            std::string type = entry.setting->getType();
 
-            if (!feat.isSlider) {
-                // Boolean Checkbox Toggle
-                bool saved = Mod::get()->getSavedValue<bool>(feat.id, false);
-                auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.65f, [id = feat.id](CCMenuItemToggler* sender) {
-                    Mod::get()->setSavedValue<bool>(id, !sender->isToggled());
-                });
-                toggler->toggle(saved);
-                toggler->setPosition({22.f, 0.f});
-                rowMenu->addChild(toggler);
+            if (entry.isTitle) {
+                auto headerLabel = CCLabelBMFont::create(displayName.c_str(), "goldFont.fnt");
+                headerLabel->setScale(0.55f);
+                headerLabel->setAnchorPoint({0.f, 0.5f});
+                headerLabel->setPosition({12.f, currentY});
+                content->addChild(headerLabel);
             } else {
-                // Numeric Slider
-                float savedVal = Mod::get()->getSavedValue<float>(feat.id, feat.defaultVal);
-                float normalized = (savedVal - feat.minVal) / (feat.maxVal - feat.minVal);
+                auto rowMenu = CCMenu::create();
+                rowMenu->setPosition({0.f, currentY});
+                content->addChild(rowMenu);
 
-                auto slider = Slider::create(nullptr, nullptr, 0.55f);
-                slider->setValue(std::clamp(normalized, 0.f, 1.f));
-                slider->setPosition({265.f, 0.f});
-                content->addChild(slider);
+                if (type == "bool") {
+                    bool val = mod->getSettingValue<bool>(entry.key);
+                    auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.65f, [mod, key = entry.key](CCMenuItemToggler* sender) {
+                        mod->setSettingValue<bool>(key, !sender->isToggled());
+                    });
+                    toggler->toggle(val);
+                    toggler->setPosition({22.f, 0.f});
+                    rowMenu->addChild(toggler);
 
-                // Save button beside slider
-                auto applySpr = ButtonSprite::create("Set", 30, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.4f);
-                auto applyBtn = CCMenuItemExt::createSpriteExtra(applySpr, [slider, feat](CCObject*) {
-                    float val = feat.minVal + slider->getValue() * (feat.maxVal - feat.minVal);
-                    Mod::get()->setSavedValue<float>(feat.id, val);
-                    Notification::create(fmt::format("{}: {:.2f}", feat.name, val), NotificationIcon::Success, 1.f)->show();
-                });
-                applyBtn->setPosition({322.f, 0.f});
-                rowMenu->addChild(applyBtn);
+                    auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
+                    label->setScale(0.36f);
+                    label->setAnchorPoint({0.f, 0.5f});
+                    label->setPosition({42.f, currentY});
+                    content->addChild(label);
+                } else if (type == "float" || type == "int") {
+                    auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
+                    label->setScale(0.34f);
+                    label->setAnchorPoint({0.f, 0.5f});
+                    label->setPosition({12.f, currentY});
+                    content->addChild(label);
+
+                    double minV = 0.0, maxV = 10.0, curV = 1.0;
+                    if (type == "float") {
+                        auto fSet = std::static_pointer_cast<FloatSettingV3>(entry.setting);
+                        minV = fSet->getMin().value_or(0.0);
+                        maxV = fSet->getMax().value_or(10.0);
+                        curV = mod->getSettingValue<double>(entry.key);
+                    } else {
+                        auto iSet = std::static_pointer_cast<IntSettingV3>(entry.setting);
+                        minV = static_cast<double>(iSet->getMin().value_or(0));
+                        maxV = static_cast<double>(iSet->getMax().value_or(100));
+                        curV = static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
+                    }
+
+                    float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
+                    auto slider = Slider::create(nullptr, nullptr, 0.5f);
+                    slider->setValue(std::clamp(norm, 0.f, 1.f));
+                    slider->setPosition({270.f, 0.f});
+                    content->addChild(slider);
+
+                    auto setSpr = ButtonSprite::create("Set", 28, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
+                    auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key = entry.key, type, minV, maxV, displayName](CCObject*) {
+                        double raw = minV + slider->getValue() * (maxV - minV);
+                        if (type == "float") {
+                            mod->setSettingValue<double>(key, raw);
+                            Notification::create(fmt::format("{}: {:.2f}", displayName, raw), NotificationIcon::Success, 1.f)->show();
+                        } else {
+                            int64_t intVal = static_cast<int64_t>(std::llround(raw));
+                            mod->setSettingValue<int64_t>(key, intVal);
+                            Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
+                        }
+                    });
+                    setBtn->setPosition({332.f, 0.f});
+                    rowMenu->addChild(setBtn);
+                }
             }
-
-            // Feature Name Label
-            auto label = CCLabelBMFont::create(feat.name.c_str(), "bigFont.fnt");
-            label->setScale(0.38f);
-            label->setAnchorPoint({0.f, 0.5f});
-            label->setPosition({feat.isSlider ? 14.f : 42.f, currentY});
-            content->addChild(label);
 
             currentY -= rowHeight;
         }
