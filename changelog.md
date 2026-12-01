@@ -1,2 +1,13 @@
+# 1.2.0
+- Added 100+ Features
+
+# 1.1.0
+- Added MacOS Support
+- Added Windows Support
+- Added Android32 Support
+- Added Android64 Support
+
 # 1.0.0
-- Edit this file to change your mod's changelog.
+- Released Geometry Dash +
+- Added iOS Support
+- Added 55+ Features
