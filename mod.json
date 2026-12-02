@@ -116,3 +116,4 @@
         "header-creator": { "type": "title", "name": "Editor & Creator Tools" },
         "object-limit-bypass": { "type": "bool", "name": "Editor Object Limit Bypass", "default": false }
     }
+}
