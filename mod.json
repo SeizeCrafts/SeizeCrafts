@@ -1,5 +1,5 @@
 {
-    "geode": "6.0.0",
+    "geode": "6.1.0"
     "gd": {
         "win": "2.2091",
         "mac": "2.2091",
@@ -114,5 +114,5 @@
         "daily-chest-bypass": { "type": "bool", "name": "Free Daily Chest Cooldown", "default": false },
 
         "header-creator": { "type": "title", "name": "Editor & Creator Tools" },
-        "object-limit-bypass": { "type": "bool", "name": "Editor Object Limit Bypass", "default": false },
+        "object-limit-bypass": { "type": "bool", "name": "Editor Object Limit Bypass", "default": false }
     }
