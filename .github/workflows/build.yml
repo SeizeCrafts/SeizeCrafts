@@ -16,9 +16,9 @@ jobs:
           - target: Win64
             os: windows-latest
           - target: MacOS
-            os: macos-latest
+            os: macos-14
           - target: iOS
-            os: macos-latest
+            os: macos-14
           - target: Android32
             os: ubuntu-latest
           - target: Android64
