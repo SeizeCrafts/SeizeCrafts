@@ -78,7 +78,7 @@ protected:
             auto setting = mod->getSetting(key);
             if (!setting) continue;
 
-            bool isTitle = (setting->getType() == "title");
+            bool isTitle = (std::dynamic_pointer_cast<TitleSettingV3>(setting) != nullptr);
             if (isTitle) {
                 currentSection = setting->getDisplayName();
             }
@@ -96,7 +96,6 @@ protected:
 
         for (const auto& entry : visibleEntries) {
             std::string displayName = entry.setting->getDisplayName();
-            std::string type = entry.setting->getType();
 
             if (entry.isTitle) {
                 auto headerLabel = CCLabelBMFont::create(displayName.c_str(), "goldFont.fnt");
@@ -109,7 +108,7 @@ protected:
                 rowMenu->setPosition({0.f, currentY});
                 content->addChild(rowMenu);
 
-                if (type == "bool") {
+                if (std::dynamic_pointer_cast<BoolSettingV3>(entry.setting)) {
                     bool val = mod->getSettingValue<bool>(entry.key);
                     auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.65f, [mod, key = entry.key](CCMenuItemToggler* sender) {
                         mod->setSettingValue<bool>(key, !sender->isToggled());
@@ -123,46 +122,43 @@ protected:
                     label->setAnchorPoint({0.f, 0.5f});
                     label->setPosition({42.f, currentY});
                     content->addChild(label);
-                } else if (type == "float" || type == "int") {
-                    auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
-                    label->setScale(0.34f);
-                    label->setAnchorPoint({0.f, 0.5f});
-                    label->setPosition({12.f, currentY});
-                    content->addChild(label);
+                } else {
+                    auto fSet = std::dynamic_pointer_cast<FloatSettingV3>(entry.setting);
+                    auto iSet = std::dynamic_pointer_cast<IntSettingV3>(entry.setting);
 
-                    double minV = 0.0, maxV = 10.0, curV = 1.0;
-                    if (type == "float") {
-                        auto fSet = std::static_pointer_cast<FloatSettingV3>(entry.setting);
-                        minV = fSet->getMinValue().value_or(0.0);
-                        maxV = fSet->getMaxValue().value_or(10.0);
-                        curV = mod->getSettingValue<double>(entry.key);
-                    } else {
-                        auto iSet = std::static_pointer_cast<IntSettingV3>(entry.setting);
-                        minV = static_cast<double>(iSet->getMinValue().value_or(0));
-                        maxV = static_cast<double>(iSet->getMaxValue().value_or(100));
-                        curV = static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
+                    if (fSet || iSet) {
+                        auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
+                        label->setScale(0.34f);
+                        label->setAnchorPoint({0.f, 0.5f});
+                        label->setPosition({12.f, currentY});
+                        content->addChild(label);
+
+                        bool isFloat = (fSet != nullptr);
+                        double minV = isFloat ? fSet->getMinValue().value_or(0.0) : static_cast<double>(iSet->getMinValue().value_or(0));
+                        double maxV = isFloat ? fSet->getMaxValue().value_or(10.0) : static_cast<double>(iSet->getMaxValue().value_or(100));
+                        double curV = isFloat ? mod->getSettingValue<double>(entry.key) : static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
+
+                        float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
+                        auto slider = Slider::create(nullptr, nullptr, 0.5f);
+                        slider->setValue(std::clamp(norm, 0.f, 1.f));
+                        slider->setPosition({270.f, 0.f});
+                        content->addChild(slider);
+
+                        auto setSpr = ButtonSprite::create("Set", 28, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
+                        auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key = entry.key, isFloat, minV, maxV, displayName](CCObject*) {
+                            double raw = minV + slider->getValue() * (maxV - minV);
+                            if (isFloat) {
+                                mod->setSettingValue<double>(key, raw);
+                                Notification::create(fmt::format("{}: {:.2f}", displayName, raw), NotificationIcon::Success, 1.f)->show();
+                            } else {
+                                int64_t intVal = static_cast<int64_t>(std::llround(raw));
+                                mod->setSettingValue<int64_t>(key, intVal);
+                                Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
+                            }
+                        });
+                        setBtn->setPosition({332.f, 0.f});
+                        rowMenu->addChild(setBtn);
                     }
-
-                    float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
-                    auto slider = Slider::create(nullptr, nullptr, 0.5f);
-                    slider->setValue(std::clamp(norm, 0.f, 1.f));
-                    slider->setPosition({270.f, 0.f});
-                    content->addChild(slider);
-
-                    auto setSpr = ButtonSprite::create("Set", 28, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
-                    auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key = entry.key, type, minV, maxV, displayName](CCObject*) {
-                        double raw = minV + slider->getValue() * (maxV - minV);
-                        if (type == "float") {
-                            mod->setSettingValue<double>(key, raw);
-                            Notification::create(fmt::format("{}: {:.2f}", displayName, raw), NotificationIcon::Success, 1.f)->show();
-                        } else {
-                            int64_t intVal = static_cast<int64_t>(std::llround(raw));
-                            mod->setSettingValue<int64_t>(key, intVal);
-                            Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
-                        }
-                    });
-                    setBtn->setPosition({332.f, 0.f});
-                    rowMenu->addChild(setBtn);
                 }
             }
 
