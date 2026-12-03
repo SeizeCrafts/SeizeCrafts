@@ -1,7 +1,7 @@
 # 1.2.0-beta.1
 - Added 100+ Features
-- Removed iOS Support
-- Removed MacOS Support
+- Temporarily Removed iOS Support
+- Temporarily Removed MacOS Support
  
 # 1.1.0
 - Added MacOS Support
