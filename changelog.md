@@ -1,3 +1,7 @@
+# 1.2.0
+- Fixed iOS Support
+- Fixed MacOS Support
+
 # 1.2.0-beta.1
 - Added 100+ Features
 - Temporarily Removed iOS Support
