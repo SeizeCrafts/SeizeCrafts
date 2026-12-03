@@ -6,7 +6,6 @@
 #include <Geode/modify/GameStatsManager.hpp>
 #include <Geode/modify/FMODAudioEngine.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
-#include <Geode/binding/GameSoundManager.hpp>
 #include <Geode/binding/PlayerObject.hpp>
 #include <Geode/binding/GJGameLevel.hpp>
 #include "ModMenu.hpp"
@@ -96,7 +95,7 @@ class $modify(GDPlusPlayLayer, PlayLayer) {
     void togglePracticeMode(bool practice) {
         PlayLayer::togglePracticeMode(practice);
         if (practice && Mod::get()->getSettingValue<bool>("practice-music")) {
-            GameSoundManager::sharedManager()->stopBackgroundMusic();
+            FMODAudioEngine::sharedEngine()->stopAllMusic(true);
             this->startMusic();
         }
     }
