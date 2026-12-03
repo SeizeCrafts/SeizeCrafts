@@ -133,13 +133,13 @@ protected:
                     double minV = 0.0, maxV = 10.0, curV = 1.0;
                     if (type == "float") {
                         auto fSet = std::static_pointer_cast<FloatSettingV3>(entry.setting);
-                        minV = fSet->getMin().value_or(0.0);
-                        maxV = fSet->getMax().value_or(10.0);
+                        minV = fSet->getMinValue().value_or(0.0);
+                        maxV = fSet->getMaxValue().value_or(10.0);
                         curV = mod->getSettingValue<double>(entry.key);
                     } else {
                         auto iSet = std::static_pointer_cast<IntSettingV3>(entry.setting);
-                        minV = static_cast<double>(iSet->getMin().value_or(0));
-                        maxV = static_cast<double>(iSet->getMax().value_or(100));
+                        minV = static_cast<double>(iSet->getMinValue().value_or(0));
+                        maxV = static_cast<double>(iSet->getMaxValue().value_or(100));
                         curV = static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
                     }
 
