@@ -8,6 +8,7 @@
 #include <Geode/modify/LevelInfoLayer.hpp>
 #include <Geode/binding/PlayerObject.hpp>
 #include <Geode/binding/GJGameLevel.hpp>
+#include <Geode/binding/UILayer.hpp>
 #include "ModMenu.hpp"
 
 using namespace geode::prelude;
@@ -78,8 +79,8 @@ class $modify(GDPlusPlayLayer, PlayLayer) {
             this->playEndAnimationToPos({0.f, 0.f});
         }
 
-        if (m_UILayer) {
-            m_UILayer->setVisible(!mod->getSettingValue<bool>("hide-ui"));
+        if (m_uiLayer) {
+            m_uiLayer->setVisible(!mod->getSettingValue<bool>("hide-ui"));
         }
         if (m_attemptLabel) {
             m_attemptLabel->setVisible(!mod->getSettingValue<bool>("hide-attempts"));
@@ -147,7 +148,7 @@ class $modify(GDPlusLevelInfoLayer, LevelInfoLayer) {
 };
 
 class $modify(GDPlusAudioEngine, FMODAudioEngine) {
-    void playEffect(gd::string path, float speed, float p2, float volume) {
+    void playEffect(std::string path, float speed, float p2, float volume) {
         auto mod = Mod::get();
         if (mod->getSettingValue<bool>("mute-sfx")) {
             return;
