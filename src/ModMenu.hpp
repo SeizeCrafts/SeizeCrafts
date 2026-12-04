@@ -56,15 +56,9 @@ protected:
         listBg->setPosition(boxPos);
         m_mainLayer->addChild(listBg);
 
-        auto stencil = CCLayerColor::create({255, 255, 255, 255}, boxSize.width, boxSize.height);
-        auto clipper = CCClippingNode::create(stencil);
-        clipper->setPosition(boxPos);
-        clipper->setContentSize(boxSize);
-        m_mainLayer->addChild(clipper);
-
         m_scrollLayer = ScrollLayer::create(boxSize);
-        m_scrollLayer->setPosition({0.f, 0.f});
-        clipper->addChild(m_scrollLayer);
+        m_scrollLayer->setPosition(boxPos);
+        m_mainLayer->addChild(m_scrollLayer);
 
         auto scrollbar = Scrollbar::create(m_scrollLayer);
         scrollbar->setPosition({boxPos.x + boxSize.width + 8.f, boxPos.y + boxSize.height / 2.f});
@@ -80,14 +74,6 @@ protected:
 
         auto mod = Mod::get();
         auto keys = mod->getSettingKeys();
-
-        struct Entry {
-            std::string key;
-            std::shared_ptr<SettingV3> setting;
-            bool isTitle;
-        };
-
-        std::vector<Entry> visibleEntries;
         std::string currentSection = "Menu & Interface";
 
         for (const auto& key : keys) {
@@ -99,73 +85,66 @@ protected:
                 currentSection = setting->getDisplayName();
             }
 
-            if (m_activeHeader == "All" || currentSection == m_activeHeader) {
-                visibleEntries.push_back({key, setting, isTitle});
+            if (m_activeHeader != "All" && currentSection != m_activeHeader) {
+                continue;
             }
-        }
 
-        float rowHeight = 28.f;
-        float totalHeight = std::max(182.f, visibleEntries.size() * rowHeight + 12.f);
-        content->setContentSize({345.f, totalHeight});
+            std::string displayName = setting->getDisplayName();
+            auto row = CCNode::create();
+            row->setContentSize({345.f, 26.f});
 
-        // Single CCMenu pinned at (0,0) inside content so child positions match content coordinates 1:1
-        auto itemsMenu = CCMenu::create();
-        itemsMenu->ignoreAnchorPointForPosition(false);
-        itemsMenu->setAnchorPoint({0.f, 0.f});
-        itemsMenu->setPosition({0.f, 0.f});
-        itemsMenu->setContentSize({345.f, totalHeight});
-        content->addChild(itemsMenu);
-
-        float currentY = totalHeight - 18.f;
-
-        for (const auto& entry : visibleEntries) {
-            std::string displayName = entry.setting->getDisplayName();
-
-            if (entry.isTitle) {
+            if (isTitle) {
                 auto headerLabel = CCLabelBMFont::create(displayName.c_str(), "goldFont.fnt");
-                headerLabel->setScale(0.55f);
+                headerLabel->setScale(0.52f);
                 headerLabel->setAnchorPoint({0.f, 0.5f});
-                headerLabel->setPosition({10.f, currentY});
-                content->addChild(headerLabel);
+                headerLabel->setPosition({10.f, 13.f});
+                row->addChild(headerLabel);
             } else {
-                if (std::dynamic_pointer_cast<BoolSettingV3>(entry.setting)) {
-                    bool val = mod->getSettingValue<bool>(entry.key);
-                    auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.65f, [mod, key = entry.key](CCMenuItemToggler* sender) {
+                auto rowMenu = CCMenu::create();
+                rowMenu->ignoreAnchorPointForPosition(false);
+                rowMenu->setAnchorPoint({0.f, 0.f});
+                rowMenu->setPosition({0.f, 0.f});
+                rowMenu->setContentSize({345.f, 26.f});
+                row->addChild(rowMenu);
+
+                if (std::dynamic_pointer_cast<BoolSettingV3>(setting)) {
+                    bool val = mod->getSettingValue<bool>(key);
+                    auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.62f, [mod, key](CCMenuItemToggler* sender) {
                         mod->setSettingValue<bool>(key, !sender->isToggled());
                     });
                     toggler->toggle(val);
-                    toggler->setPosition({20.f, currentY});
-                    itemsMenu->addChild(toggler);
+                    toggler->setPosition({20.f, 13.f});
+                    rowMenu->addChild(toggler);
 
                     auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
                     label->setScale(0.35f);
                     label->setAnchorPoint({0.f, 0.5f});
-                    label->setPosition({40.f, currentY});
-                    content->addChild(label);
+                    label->setPosition({40.f, 13.f});
+                    row->addChild(label);
                 } else {
-                    auto fSet = std::dynamic_pointer_cast<FloatSettingV3>(entry.setting);
-                    auto iSet = std::dynamic_pointer_cast<IntSettingV3>(entry.setting);
+                    auto fSet = std::dynamic_pointer_cast<FloatSettingV3>(setting);
+                    auto iSet = std::dynamic_pointer_cast<IntSettingV3>(setting);
 
                     if (fSet || iSet) {
                         auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
                         label->setScale(0.32f);
                         label->setAnchorPoint({0.f, 0.5f});
-                        label->setPosition({10.f, currentY});
-                        content->addChild(label);
+                        label->setPosition({10.f, 13.f});
+                        row->addChild(label);
 
                         bool isFloat = (fSet != nullptr);
                         double minV = isFloat ? fSet->getMinValue().value_or(0.0) : static_cast<double>(iSet->getMinValue().value_or(0));
                         double maxV = isFloat ? fSet->getMaxValue().value_or(10.0) : static_cast<double>(iSet->getMaxValue().value_or(100));
-                        double curV = isFloat ? mod->getSettingValue<double>(entry.key) : static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
+                        double curV = isFloat ? mod->getSettingValue<double>(key) : static_cast<double>(mod->getSettingValue<int64_t>(key));
 
                         float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
                         auto slider = Slider::create(nullptr, nullptr, 0.45f);
                         slider->setValue(std::clamp(norm, 0.f, 1.f));
-                        slider->setPosition({245.f, currentY});
-                        content->addChild(slider);
+                        slider->setPosition({245.f, 13.f});
+                        row->addChild(slider);
 
                         auto setSpr = ButtonSprite::create("Set", 26, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
-                        auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key = entry.key, isFloat, minV, maxV, displayName](CCObject*) {
+                        auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key, isFloat, minV, maxV, displayName](CCObject*) {
                             double raw = minV + slider->getValue() * (maxV - minV);
                             if (isFloat) {
                                 mod->setSettingValue<double>(key, raw);
@@ -176,15 +155,22 @@ protected:
                                 Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
                             }
                         });
-                        setBtn->setPosition({315.f, currentY});
-                        itemsMenu->addChild(setBtn);
+                        setBtn->setPosition({315.f, 13.f});
+                        rowMenu->addChild(setBtn);
                     }
                 }
             }
 
-            currentY -= rowHeight;
+            content->addChild(row);
         }
 
+        content->setLayout(
+            ColumnLayout::create()
+                ->setAxisReverse(true)
+                ->setAxisAlignment(AxisAlignment::End)
+                ->setAutoGrowAxis(182.f)
+                ->setGap(2.f)
+        );
         m_scrollLayer->scrollToTop();
     }
 
