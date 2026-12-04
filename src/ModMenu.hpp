@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
+#include <Geode/ui/Scrollbar.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <vector>
 #include <string>
@@ -19,8 +20,10 @@ protected:
         if (!Popup::init(390.f, 265.f)) return false;
         this->setTitle("Geometry Dash + (v1.2.0)");
 
+        auto winSize = m_mainLayer->getContentSize();
+
         auto tabMenu = CCMenu::create();
-        tabMenu->setPosition({195.f, 218.f});
+        tabMenu->setPosition({winSize.width / 2.f, winSize.height - 47.f});
         tabMenu->setContentSize({365.f, 24.f});
         tabMenu->setLayout(RowLayout::create()->setGap(4.f));
         m_mainLayer->addChild(tabMenu);
@@ -46,13 +49,29 @@ protected:
         }
         tabMenu->updateLayout();
 
-        auto listBg = CCLayerColor::create({0, 0, 0, 95}, 355.f, 182.f);
-        listBg->setPosition({17.5f, 16.f});
+        CCSize boxSize = {345.f, 182.f};
+        CCPoint boxPos = {16.f, 16.f};
+
+        // Dark background box
+        auto listBg = CCLayerColor::create({0, 0, 0, 110}, boxSize.width, boxSize.height);
+        listBg->setPosition(boxPos);
         m_mainLayer->addChild(listBg);
 
-        m_scrollLayer = ScrollLayer::create({355.f, 182.f});
-        m_scrollLayer->setPosition({17.5f, 16.f});
-        m_mainLayer->addChild(m_scrollLayer);
+        // Clipping stencil so items never spill outside the dark box
+        auto stencil = CCLayerColor::create({255, 255, 255, 255}, boxSize.width, boxSize.height);
+        auto clipper = CCClippingNode::create(stencil);
+        clipper->setPosition(boxPos);
+        clipper->setContentSize(boxSize);
+        m_mainLayer->addChild(clipper);
+
+        m_scrollLayer = ScrollLayer::create(boxSize);
+        m_scrollLayer->setPosition({0.f, 0.f});
+        clipper->addChild(m_scrollLayer);
+
+        // Touch-friendly scrollbar on the right side
+        auto scrollbar = Scrollbar::create(m_scrollLayer);
+        scrollbar->setPosition({boxPos.x + boxSize.width + 8.f, boxPos.y + boxSize.height / 2.f});
+        m_mainLayer->addChild(scrollbar);
 
         this->populateList();
         return true;
@@ -90,7 +109,7 @@ protected:
 
         float rowHeight = 28.f;
         float totalHeight = std::max(182.f, visibleEntries.size() * rowHeight + 12.f);
-        content->setContentSize({355.f, totalHeight});
+        content->setContentSize({345.f, totalHeight});
 
         float currentY = totalHeight - 18.f;
 
@@ -101,7 +120,7 @@ protected:
                 auto headerLabel = CCLabelBMFont::create(displayName.c_str(), "goldFont.fnt");
                 headerLabel->setScale(0.55f);
                 headerLabel->setAnchorPoint({0.f, 0.5f});
-                headerLabel->setPosition({12.f, currentY});
+                headerLabel->setPosition({10.f, currentY});
                 content->addChild(headerLabel);
             } else {
                 auto rowMenu = CCMenu::create();
@@ -114,13 +133,13 @@ protected:
                         mod->setSettingValue<bool>(key, !sender->isToggled());
                     });
                     toggler->toggle(val);
-                    toggler->setPosition({22.f, 0.f});
+                    toggler->setPosition({20.f, 0.f});
                     rowMenu->addChild(toggler);
 
                     auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
-                    label->setScale(0.36f);
+                    label->setScale(0.35f);
                     label->setAnchorPoint({0.f, 0.5f});
-                    label->setPosition({42.f, currentY});
+                    label->setPosition({40.f, currentY});
                     content->addChild(label);
                 } else {
                     auto fSet = std::dynamic_pointer_cast<FloatSettingV3>(entry.setting);
@@ -128,9 +147,9 @@ protected:
 
                     if (fSet || iSet) {
                         auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
-                        label->setScale(0.34f);
+                        label->setScale(0.32f);
                         label->setAnchorPoint({0.f, 0.5f});
-                        label->setPosition({12.f, currentY});
+                        label->setPosition({10.f, currentY});
                         content->addChild(label);
 
                         bool isFloat = (fSet != nullptr);
@@ -139,12 +158,12 @@ protected:
                         double curV = isFloat ? mod->getSettingValue<double>(entry.key) : static_cast<double>(mod->getSettingValue<int64_t>(entry.key));
 
                         float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
-                        auto slider = Slider::create(nullptr, nullptr, 0.5f);
+                        auto slider = Slider::create(nullptr, nullptr, 0.45f);
                         slider->setValue(std::clamp(norm, 0.f, 1.f));
-                        slider->setPosition({270.f, 0.f});
+                        slider->setPosition({255.f, currentY});
                         content->addChild(slider);
 
-                        auto setSpr = ButtonSprite::create("Set", 28, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
+                        auto setSpr = ButtonSprite::create("Set", 26, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
                         auto setBtn = CCMenuItemExt::createSpriteExtra(setSpr, [mod, slider, key = entry.key, isFloat, minV, maxV, displayName](CCObject*) {
                             double raw = minV + slider->getValue() * (maxV - minV);
                             if (isFloat) {
@@ -156,7 +175,7 @@ protected:
                                 Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
                             }
                         });
-                        setBtn->setPosition({332.f, 0.f});
+                        setBtn->setPosition({320.f, 0.f});
                         rowMenu->addChild(setBtn);
                     }
                 }
