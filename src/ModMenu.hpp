@@ -52,12 +52,10 @@ protected:
         CCSize boxSize = {345.f, 182.f};
         CCPoint boxPos = {16.f, 16.f};
 
-        // Dark background box
         auto listBg = CCLayerColor::create({0, 0, 0, 110}, boxSize.width, boxSize.height);
         listBg->setPosition(boxPos);
         m_mainLayer->addChild(listBg);
 
-        // Clipping stencil so items never spill outside the dark box
         auto stencil = CCLayerColor::create({255, 255, 255, 255}, boxSize.width, boxSize.height);
         auto clipper = CCClippingNode::create(stencil);
         clipper->setPosition(boxPos);
@@ -68,7 +66,6 @@ protected:
         m_scrollLayer->setPosition({0.f, 0.f});
         clipper->addChild(m_scrollLayer);
 
-        // Touch-friendly scrollbar on the right side
         auto scrollbar = Scrollbar::create(m_scrollLayer);
         scrollbar->setPosition({boxPos.x + boxSize.width + 8.f, boxPos.y + boxSize.height / 2.f});
         m_mainLayer->addChild(scrollbar);
@@ -111,6 +108,14 @@ protected:
         float totalHeight = std::max(182.f, visibleEntries.size() * rowHeight + 12.f);
         content->setContentSize({345.f, totalHeight});
 
+        // Single CCMenu pinned at (0,0) inside content so child positions match content coordinates 1:1
+        auto itemsMenu = CCMenu::create();
+        itemsMenu->ignoreAnchorPointForPosition(false);
+        itemsMenu->setAnchorPoint({0.f, 0.f});
+        itemsMenu->setPosition({0.f, 0.f});
+        itemsMenu->setContentSize({345.f, totalHeight});
+        content->addChild(itemsMenu);
+
         float currentY = totalHeight - 18.f;
 
         for (const auto& entry : visibleEntries) {
@@ -123,18 +128,14 @@ protected:
                 headerLabel->setPosition({10.f, currentY});
                 content->addChild(headerLabel);
             } else {
-                auto rowMenu = CCMenu::create();
-                rowMenu->setPosition({0.f, currentY});
-                content->addChild(rowMenu);
-
                 if (std::dynamic_pointer_cast<BoolSettingV3>(entry.setting)) {
                     bool val = mod->getSettingValue<bool>(entry.key);
                     auto toggler = CCMenuItemExt::createTogglerWithStandardSprites(0.65f, [mod, key = entry.key](CCMenuItemToggler* sender) {
                         mod->setSettingValue<bool>(key, !sender->isToggled());
                     });
                     toggler->toggle(val);
-                    toggler->setPosition({20.f, 0.f});
-                    rowMenu->addChild(toggler);
+                    toggler->setPosition({20.f, currentY});
+                    itemsMenu->addChild(toggler);
 
                     auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
                     label->setScale(0.35f);
@@ -160,7 +161,7 @@ protected:
                         float norm = (maxV > minV) ? static_cast<float>((curV - minV) / (maxV - minV)) : 0.f;
                         auto slider = Slider::create(nullptr, nullptr, 0.45f);
                         slider->setValue(std::clamp(norm, 0.f, 1.f));
-                        slider->setPosition({255.f, currentY});
+                        slider->setPosition({245.f, currentY});
                         content->addChild(slider);
 
                         auto setSpr = ButtonSprite::create("Set", 26, true, "bigFont.fnt", "GJ_button_01.png", 16.f, 0.35f);
@@ -175,8 +176,8 @@ protected:
                                 Notification::create(fmt::format("{}: {}", displayName, intVal), NotificationIcon::Success, 1.f)->show();
                             }
                         });
-                        setBtn->setPosition({320.f, 0.f});
-                        rowMenu->addChild(setBtn);
+                        setBtn->setPosition({315.f, currentY});
+                        itemsMenu->addChild(setBtn);
                     }
                 }
             }
