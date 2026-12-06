@@ -18,6 +18,10 @@
 	"dankmeme.globed2": ">=v2.3.1"
 	},
 	"settings": {
+		"platform-settings": {
+			"type": "title",
+			"name": "Platform Settings"
+		},
 	"show-floating-button": {
 		"type": "bool",
 		"name": "Show Floating Menu Button",
@@ -32,15 +36,19 @@
 			"min": 0.25,
 			"max": 4.0
 			},
+		"player": {
+			"type": "title",
+			"name": "Player"
+		},
 			"solid-trail": {
 				"type": "bool",
 				"name": "Solid Wave Trail",
 				"description": "makes the wave trail a solid color",
 				"default": false
 				},
-			"next-version-txt": {
+			"game-settings": {
 				"type": "title",
-				"name": "v1.1.0",
+				"name": "Game(v1.1.0)",
 				"default": ""
 			},
 		"practice-music": {
@@ -61,12 +69,6 @@
 			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
 	        "default": true
 	},
-		"early-versus": {
-			"type": "bool",
-			"name": "Versus Mode(Early Access)",
-			"description": "Grants Early Access Too The Versus Mode(Experimental)",
-			"default": false
-		},
 		"safe": {
 			"type": "bool",
 			"name": "Safe Mode",
@@ -81,6 +83,11 @@
 			"name": "Speed Hack",
 			"description": "Speeds Up/Slows Down Your Game"
 		},
+		"early-vs-mode": {
+			"type": "string",
+			"name": "Versus Mode(early Access)"
+		}
+	}
 		"links": {
 			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
 			"community": "https://discord.gg/rkwfxZMXzw",
@@ -88,7 +95,7 @@
 		},
 		"tags": [
 			"gameplay",
-			"utillity",
+			"utility",
 			"cheat",
 			"enhancement",
 			"customization"
