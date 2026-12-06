@@ -34,13 +34,30 @@ class $modify(MyGameStatsManager, GameStatsManager) {
 
 // 3. Early Versus Hook (CreatorLayer)
 class $modify(MyCreatorLayer, CreatorLayer) {
-    void onVersus(CCObject* sender) {
-        if (Mod::get()->getSettingValue<bool>("early-versus")) {
-            CCDirector::sharedDirector()->replaceScene(
-                CCTransitionFade::create(0.5f, VersusLobbyLayer::scene())
-            );
-            return;
+    bool init() {
+        if (!CreatorLayer::init()) {
+            return false;
         }
-        CreatorLayer::onVersus(sender);
+
+        if (Mod::get()->getSettingValue<bool>("early-versus")) {
+            // Find the Versus button inside CreatorLayer's menu
+            if (auto menu = this->getChildByID("creator-buttons-menu")) {
+                if (auto versusBtn = static_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
+                    // Make the button look unlocked (full brightness instead of grayed out)
+                    versusBtn->setColor({255, 255, 255});
+                    versusBtn->setOpacity(255);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    void onEarlyVersus(CCObject* sender) {
+        FLAlertLayer::create(
+            "Early Versus",
+            "Versus Mode is unlocked in your mod! Official RobTop Versus servers are still disabled in GD 2.2091.",
+            "OK"
+        )->show();
     }
 };
