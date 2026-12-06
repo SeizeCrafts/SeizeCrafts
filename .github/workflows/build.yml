@@ -12,11 +12,6 @@ jobs:
       matrix:
         config:
         - target: win
-        # see warning above
-        - target: macm1
-        - target: macintel
-        # this works too
-        # - target: mac
         - target: ios
         - target: android32
         - target: android64
