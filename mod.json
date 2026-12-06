@@ -1,0 +1,54 @@
+{
+ 		"geode": "6.1.0",
+		"gd": {
+		        "win": "2.2091",
+		 	     "android": "2.2091",
+		        "mac": "2.2091",
+		        "ios": "2.2091"
+	},
+	"id": "areskai2026.seizecrafts",
+	"name": "SeizeCrafts",
+	"version": "v1.0.0",
+	"developer": "Areskai2026",
+	"description": "Menu To Customize GD",
+	"dependencies": {
+	"geode.node-ids": ">=v1.24.1",
+	"himjustin000.geode_in_pause_menu": ">=v1.1.1"
+	},
+	"optional-dependencies": {
+	"dankmeme.globed2": ">=v2.3.1"
+	},
+	"settings": {
+	"show-floating-button": {
+		"type": "bool",
+		"name": "Show Floating Menu Button",
+		"description": "You need this for iOS, on iPadOS It Depens weather you have a bluetooth keyboard or not.",
+		"default": true
+		},
+		"coop-editor": {
+			"type": "bool",
+			"name": "Co-Op Editor",
+			"description": "Edit and create level with your friends(Requires Globed Mod).",
+			"default": false
+			},
+		"menu-scale": {
+			"type": "float",
+			"name": "Menu Button Scale",
+			"description": "Scales Down/Up the Menu Button",
+			"default": 1.0,
+			"min": 0.25,
+			"max": 4.0
+			},
+			"solid-trail": {
+				"type": "bool",
+				"name": "Solid Wave Trail",
+				"description": "makes the wave trail a solid color",
+				"default": false
+				},
+			"next-version-txt": {
+				"type": "title",
+				"name": "Coming v1.1.0",
+				"default": ""
+			}
+		}
+	}
