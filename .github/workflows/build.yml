@@ -1,0 +1,42 @@
+name: Build Geode Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [win, mac, ios, android32, android64]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the mod
+        uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: ${{ matrix.target }}
+          upload: true
+
+  merge:
+    name: Merge Geode Packages
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform builds
+        uses: actions/download-artifact@v5
+        with:
+          pattern: geode-build-*
+          path: builds
+          merge-multiple: true
+
+      - name: Merge into universal .geode
+        uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          merge: builds/*.geode
+          upload: true
