@@ -1,16 +1,16 @@
-## Hi there 👋
+# SeizeCrafts
 
-<!--
-**SeizeCrafts/SeizeCrafts** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Features
+- GD Customization Settings
+- Editor Collab(Coming v2)
+- Mod UI menu(Coming v2)
 
-Here are some ideas to get you started:
+## Dependencies
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+This Mod Currently Requires “Geode In Pause Menu” Mod For This To Work(This Will Be Removed In v2(Adds UI)).
+
+This Mod Needs “Node IDs” To Work.
+
+## Other Mods
+
+Check Out The Icon Gradients, Its makes your icon very cool
