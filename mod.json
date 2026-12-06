@@ -13,9 +13,9 @@
 	"description": "Menu To Customize GD",
 	"dependencies": {
 	"geode.node-ids": ">=v1.24.1",
-	"himjustin000.geode_in_pause_menu": ">=v1.1.1"
+	"hiimjustin000.geode_in_pause_menu": ">=v1.1.4"
 	},
-	"optional-dependencies": {
+    "optional-dependencies": {
 	"dankmeme.globed2": ">=v2.3.1"
 	},
 	"settings": {
