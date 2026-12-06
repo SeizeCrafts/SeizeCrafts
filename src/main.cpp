@@ -40,12 +40,11 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         }
 
         if (Mod::get()->getSettingValue<bool>("early-versus")) {
-            // Find the Versus button inside CreatorLayer's menu
             if (auto menu = this->getChildByID("creator-buttons-menu")) {
                 if (auto versusBtn = static_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
-                    // Make the button look unlocked (full brightness instead of grayed out)
                     versusBtn->setColor({255, 255, 255});
                     versusBtn->setOpacity(255);
+                    versusBtn->setTarget(this, menu_selector(MyCreatorLayer::onEarlyVersus));
                 }
             }
         }
