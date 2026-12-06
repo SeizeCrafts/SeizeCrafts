@@ -1,4 +1,6 @@
 # Changelog
+## v1.1.0-beta.1
+- Removed Versus Mode Due To Not Having Available Servers
 ## v1.1.0-alpha.1
 - Added Versus Mode
 - Added Auto Safe Mode
