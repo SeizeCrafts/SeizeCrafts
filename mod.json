@@ -69,7 +69,7 @@
 			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
 	        "default": true
 	},
-		"safe": {
+		"safe-mode" {
 			"type": "bool",
 			"name": "Safe Mode",
 			"default": false
@@ -81,11 +81,13 @@
 		"speedhack": {
 			"type": "string",
 			"name": "Speed Hack",
-			"description": "Speeds Up/Slows Down Your Game"
+			"description": "Speeds Up/Slows Down Your Game",
+			"default": "Coming In v1.2.0"
 		},
 		"early-vs-mode": {
 			"type": "string",
-			"name": "Versus Mode(early Access)"
+			"name": "Versus Mode(early Access)",
+			"default": "Coming In v1.2.0"
 		}
 	}
 		"links": {
