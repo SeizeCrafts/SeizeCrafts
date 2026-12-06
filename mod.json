@@ -49,7 +49,24 @@
 				"type": "title",
 				"name": "Coming v1.1.0",
 				"default": ""
-			}
+			},
+		"practice-music": {
+			"type": "bool"
+			"name": "Practice Music Hack"
+			"description": "Enables Normal Music In Practice Mode"
+			"default": false
+		},
+		"music-customizer": {
+			"type": "bool"
+			"name": "Music Customizer"
+			"description": "Allows Changing Menu And Practice Music For Free"
+			"default": false
+		},
+		"auto-safe": {
+			"type": "bool"
+			"name": "Auto Safe Mode"
+			"description": "Saves Your Leaderboard Stats From Getting Deleted. Doesn't Let You Gain Achivements/Progression"
+	        "default": true
 	},
 		"links": {
 			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
