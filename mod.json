@@ -25,12 +25,6 @@
 		"description": "You need this for iOS, on iPadOS It Depens weather you have a bluetooth keyboard or not.",
 		"default": true
 		},
-		"coop-editor": {
-			"type": "bool",
-			"name": "Co-Op Editor",
-			"description": "Edit and create level with your friends(Requires Globed Mod).",
-			"default": false
-			},
 		"menu-scale": {
 			"type": "float",
 			"name": "Menu Button Scale",
@@ -47,27 +41,38 @@
 				},
 			"next-version-txt": {
 				"type": "title",
-				"name": "Coming v1.1.0",
+				"name": "v1.1.0",
 				"default": ""
 			},
 		"practice-music": {
-			"type": "bool"
-			"name": "Practice Music Hack"
-			"description": "Enables Normal Music In Practice Mode"
+			"type": "bool",
+			"name": "Practice Music Hack",
+			"description": "Enables Normal Music In Practice Mode",
 			"default": false
 		},
 		"music-customizer": {
-			"type": "bool"
-			"name": "Music Customizer"
-			"description": "Allows Changing Menu And Practice Music For Free"
+			"type": "bool",
+			"name": "Music Customizer",
+			"description": "Allows Changing Menu And Practice Music For Free",
 			"default": false
 		},
 		"auto-safe": {
-			"type": "bool"
-			"name": "Auto Safe Mode"
-			"description": "Saves Your Leaderboard Stats From Getting Deleted. Doesn't Let You Gain Achivements/Progression"
+			"type": "bool",
+			"name": "Auto Safe Mode",
+			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
 	        "default": true
 	},
+		"v1.2.0": {
+			"type": "title",
+			"name": "Coming In v1.2.0!",
+			"default": ""
+		},
+		"speedhack": {
+			"type": "float",
+			"name": "Speed Hack",
+			"description": "Speeds Up/Slows Down Your Game",
+			"default": false
+		},
 		"links": {
 			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
 			"community": "https://discord.gg/rkwfxZMXzw",
