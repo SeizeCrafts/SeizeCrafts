@@ -1,4 +1,10 @@
 # Changelog
+## v1.1.0-alpha.1
+- Added Versus Mode
+- Added Auto Safe Mode
+- Added Practice Music Hack
+- Added Music Customizer Hack
+
 ## v1.0.0
 - Initial Release
 - Added A Temporary Dependency(Lasts Until v2.0.0)
