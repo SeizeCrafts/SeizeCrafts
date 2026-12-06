@@ -50,5 +50,17 @@
 				"name": "Coming v1.1.0",
 				"default": ""
 			}
-		}
-	}
+	},
+		"links": {
+			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
+			"community": "https://discord.gg/rkwfxZMXzw",
+			"homepage": "https://SeizeCrafts.github.io/SeizeCrafts"
+		},
+		"tags": [
+			"gameplay",
+			"utillity",
+			"cheat",
+			"enhancement",
+			"customization"
+		]
+}
