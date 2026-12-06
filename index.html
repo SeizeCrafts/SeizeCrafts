@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeizeCrafts | Geometry Dash Mod Menu</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0f1117;
+            color: #f3f4f6;
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5rem;
+            color: #4ade80;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.85;
+        }
+        .btn-primary {
+            background-color: #4ade80;
+            color: #0f1117;
+        }
+        .btn-secondary {
+            background-color: #1f2937;
+            color: #ffffff;
+            border: 1px solid #374151;
+        }
+        .card {
+            background-color: #181b23;
+            border: 1px solid #262b36;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: #ffffff;
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+        ul {
+            list-style-position: inside;
+            color: #d1d5db;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+        footer {
+            margin-top: 40px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SeizeCrafts</h1>
+        <p class="subtitle">A custom Geometry Dash mod menu built for Geode by Areskai2026.</p>
+
+        <div class="buttons">
+            <a href="https://github.com" class="btn btn-primary">View Source on GitHub</a>
+            <a href="https://github.com" class="btn btn-secondary">Download Releases</a>
+        </div>
+
+        <div class="card">
+            <h2>Features (v1.0.0)</h2>
+            <ul>
+                <li><strong>Solid Wave Trail:</strong> Renders the wave trail in a solid color.</li>
+                <li><strong>iOS &amp; Touch Ready:</strong> Designed from the ground up with mobile players in mind.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Roadmap</h2>
+            <ul>
+                <li><strong>v1.1.0:</strong> Expanded gameplay and visual tweaks.</li>
+                <li><strong>v2.0.0:</strong> Custom touch-friendly floating menu button &amp; popup UI.</li>
+                <li><strong>v3.4.0:</strong> 200+ features &amp; Globed Co-Op Editor support.</li>
+            </ul>
+        </div>
+
+        <footer>
+            Built for Geode SDK • Developed by Areskai2026
+        </footer>
+    </div>
+</body>
+</html>
