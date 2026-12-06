@@ -64,14 +64,12 @@
 	},
 		"v1.2.0": {
 			"type": "title",
-			"name": "Coming In v1.2.0!",
-			"default": ""
+			"name": "Coming In v1.2.0!"
 		},
 		"speedhack": {
-			"type": "float",
+			"type": "string",
 			"name": "Speed Hack",
-			"description": "Speeds Up/Slows Down Your Game",
-			"default": false
+			"description": "Speeds Up/Slows Down Your Game"
 		},
 		"links": {
 			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
