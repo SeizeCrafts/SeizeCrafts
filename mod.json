@@ -8,9 +8,9 @@
 	},
 	"id": "areskai2026.seizecrafts",
 	"name": "SeizeCrafts",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "Areskai2026",
-	"description": "Menu To Customize GD",
+	"description": "Menu To Customize GD, Some Features Released In Beta Versions, Are Experimental Until Version Out Of Beta",
 	"dependencies": {
 	"geode.node-ids": ">=v1.24.1",
 	"hiimjustin000.geode_in_pause_menu": ">=v1.1.4"
@@ -62,6 +62,17 @@
 			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
 	        "default": true
 	},
+		"early-versus": {
+			"type": "bool",
+			"name": "Versus Mode(Early Access)",
+			"description": "Grants Early Access Too The Versus Mode(Experimental)",
+			"default": false
+		},
+		"safe": {
+			"type": "bool",
+			"name": "Safe Mode",
+			"default": false
+		},
 		"v1.2.0": {
 			"type": "title",
 			"name": "Coming In v1.2.0!"
