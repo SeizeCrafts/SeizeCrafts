@@ -69,7 +69,7 @@
 			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
 	        "default": true
 	},
-		"safe-mode" {
+		"safe-mode": {
 			"type": "bool",
 			"name": "Safe Mode",
 			"default": false
