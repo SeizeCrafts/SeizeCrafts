@@ -1,25 +1,46 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/modify/GameObject.hpp>
+#include <Geode/modify/GameStatsManager.hpp>
+#include <Geode/modify/CreatorLayer.hpp>
 
 using namespace geode::prelude;
 
-// 1. Noclip Hook
+// 1. Safe Mode Hook (PlayLayer)
 class $modify(MyPlayLayer, PlayLayer) {
-    void destroyPlayer(PlayerObject* player, GameObject* object) {
-        if (Mod::get()->getSettingValue<bool>("noclip")) {
-            return;
+    void levelComplete() {
+        if (Mod::get()->getSettingValue<bool>("safe-mode")) {
+            this->m_isTestMode = true;
         }
-        PlayLayer::destroyPlayer(player, object);
+        PlayLayer::levelComplete();
     }
 };
 
-// 2. No Glow Hook
-class $modify(MyGameObject, GameObject) {
-    void setGlowColor(ccColor3B const& color) {
-        if (Mod::get()->getSettingValue<bool>("no-glow")) {
+// 2. Practice Music & Music Customizer Hook (GameStatsManager)
+class $modify(MyGameStatsManager, GameStatsManager) {
+    bool isItemUnlocked(UnlockType type, int key) {
+        if (type == UnlockType::GJItem) {
+            // Practice Music Hack (Item ID 17)
+            if (key == 17 && Mod::get()->getSettingValue<bool>("practice-music")) {
+                return true;
+            }
+            // Music Customizer (Item ID 16)
+            if (key == 16 && Mod::get()->getSettingValue<bool>("music-customizer")) {
+                return true;
+            }
+        }
+        return GameStatsManager::isItemUnlocked(type, key);
+    }
+};
+
+// 3. Early Versus Hook (CreatorLayer)
+class $modify(MyCreatorLayer, CreatorLayer) {
+    void onVersus(CCObject* sender) {
+        if (Mod::get()->getSettingValue<bool>("early-versus")) {
+            CCDirector::sharedDirector()->replaceScene(
+                CCTransitionFade::create(0.5f, VersusLobbyLayer::scene())
+            );
             return;
         }
-        GameObject::setGlowColor(color);
+        CreatorLayer::onVersus(sender);
     }
 };
