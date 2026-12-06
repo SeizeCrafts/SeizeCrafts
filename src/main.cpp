@@ -1,7 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GameStatsManager.hpp>
-#include <Geode/modify/CreatorLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -29,34 +28,5 @@ class $modify(MyGameStatsManager, GameStatsManager) {
             }
         }
         return GameStatsManager::isItemUnlocked(type, key);
-    }
-};
-
-// 3. Early Versus Hook (CreatorLayer)
-class $modify(MyCreatorLayer, CreatorLayer) {
-    bool init() {
-        if (!CreatorLayer::init()) {
-            return false;
-        }
-
-        if (Mod::get()->getSettingValue<bool>("early-versus")) {
-            if (auto menu = this->getChildByID("creator-buttons-menu")) {
-                if (auto versusBtn = static_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
-                    versusBtn->setColor({255, 255, 255});
-                    versusBtn->setOpacity(255);
-                    versusBtn->setTarget(this, menu_selector(MyCreatorLayer::onEarlyVersus));
-                }
-            }
-        }
-
-        return true;
-    }
-
-    void onEarlyVersus(CCObject* sender) {
-        FLAlertLayer::create(
-            "Early Versus",
-            "Versus Mode is unlocked in your mod! Official RobTop Versus servers are still disabled in GD 2.2091.",
-            "OK"
-        )->show();
     }
 };
