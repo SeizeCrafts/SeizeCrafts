@@ -4,6 +4,38 @@
 
 using namespace geode::prelude;
 
+// Helper function to show the one-time warning popup
+void showSafeModeWarningOnce() {
+    // Check if we already showed this warning before
+    if (Mod::get()->getSavedValue<bool>("seen-safe-warning")) {
+        return;
+    }
+
+    // Remember that we showed it so it only happens once
+    Mod::get()->setSavedValue("seen-safe-warning", true);
+
+    FLAlertLayer::create(
+        "Warning",
+        "Disabling this puts your leaderboard stats/place at risk.",
+        "OK"
+    )->show();
+}
+
+// Runs once when the mod loads to watch for setting toggles
+$execute {
+    listenForSettingChanges<bool>("auto-safe", [](bool value) {
+        if (!value) {
+            showSafeModeWarningOnce();
+        }
+    });
+
+    listenForSettingChanges<bool>("safe-mode", [](bool value) {
+        if (!value) {
+            showSafeModeWarningOnce();
+        }
+    });
+}
+
 // 1. Safe Mode Hook (PlayLayer)
 class $modify(MyPlayLayer, PlayLayer) {
     void levelComplete() {
