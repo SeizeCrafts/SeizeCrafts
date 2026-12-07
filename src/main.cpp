@@ -145,7 +145,6 @@ void openVSShop() {
         }
     );
 }
-
 $execute {
     listenForSettingChanges<bool>("auto-safe", [](bool value) {
         if (!value) showSafeModeWarningOnce();
@@ -291,3 +290,91 @@ class $modify(MyPlayLayer, PlayLayer) {
 
                     if (myRank < 11) {
                         myRank++;
+                        Mod::get()->setSavedValue("vs-rank", myRank);
+                    }
+
+                    bool isCrown = (myRank >= 7);
+                    Mod::get()->setSavedValue("vs-crown", isCrown);
+
+                    std::string crownTag = isCrown ? " [CROWN RANK!]" : "";
+                    resultMsg = "Player 1 Wins! +20 Gold (Total: " + std::to_string(gold) +
+                                ")\nNew Rank: " + getRankName(myRank) + crownTag + getFinisherText();
+                } else {
+                    resultMsg = "Player 2 Wins! Player 1 hit 3 deaths." + getFinisherText();
+                }
+
+                FLAlertLayer::create("SEIZECRAFTS VS", resultMsg, "GG!")->show();
+            }
+        }
+
+        PlayLayer::destroyPlayer(player, object);
+    }
+};
+
+class $modify(MyGameStatsManager, GameStatsManager) {
+    bool isItemUnlocked(UnlockType type, int key) {
+        if (type == UnlockType::GJItem) {
+            if (key == 17 && Mod::get()->getSettingValue<bool>("practice-music")) {
+                return true;
+            }
+            if (key == 16 && Mod::get()->getSettingValue<bool>("music-customizer")) {
+                return true;
+            }
+        }
+        return GameStatsManager::isItemUnlocked(type, key);
+    }
+};
+
+class $modify(MyCreatorLayer, CreatorLayer) {
+    bool init() {
+        if (!CreatorLayer::init()) {
+            return false;
+        }
+
+        if (Mod::get()->getSettingValue<bool>("early-vs-mode")) {
+            if (auto menu = this->getChildByID("creator-buttons-menu")) {
+                if (auto versusBtn = static_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
+                    if (auto sprite = static_cast<CCRGBAProtocol*>(versusBtn->getNormalImage())) {
+                        sprite->setColor({255, 255, 255});
+                        sprite->setOpacity(255);
+                    }
+                    versusBtn->setTarget(this, menu_selector(MyCreatorLayer::onSeizeVersus));
+                }
+            }
+        }
+
+        return true;
+    }
+
+    void onSeizeVersus(CCObject* sender) {
+        int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
+        int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
+        bool isCrown = Mod::get()->getSavedValue<bool>("vs-crown", false);
+
+        std::string status = g_vsModeEnabled ? "ON" : "OFF";
+        std::string crownText = isCrown ? " [CROWN RANK]" : "";
+
+        geode::createQuickPopup(
+            "SEIZECRAFTS VS",
+            "VS Mode: " + status + "\n"
+            "Rank: " + getRankName(myRank) + crownText + " | Gold: " + std::to_string(gold) + "\n"
+            "Rule: Tap together (Left = P1, Right = P2). 3 Deaths = Defeat!",
+            g_vsModeEnabled ? "Turn OFF" : "Turn ON",
+            "Gold Shop",
+            [](auto, bool openShopBtn) {
+                if (!openShopBtn) {
+                    g_vsModeEnabled = !g_vsModeEnabled;
+                    g_p1Deaths = 0;
+                    g_p2Deaths = 0;
+                    FLAlertLayer::create(
+                        "SEIZECRAFTS VS",
+                        g_vsModeEnabled ? "VS Mode is now ENABLED!" : "VS Mode is now DISABLED.",
+                        "OK"
+                    )->show();
+                } else {
+                    openVSShop();
+                }
+            }
+        );
+    }
+};
