@@ -1,4 +1,10 @@
 # Changelog
+## v2.0.0
+- Added VS Mode
+- Improved Editor
+- Added New Currency(Gold in VS mode)
+- Added Speed Hack
+
 ## v1.1.0
 - Fixed “invalid geode mod” error
 
