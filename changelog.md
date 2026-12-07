@@ -1,4 +1,7 @@
 # Changelog
+## v1.1.0
+- Fixed “invalid geode mod” error
+
 ## v1.1.0-beta.1
 - Removed Versus Mode Due To Not Having Available Servers
 ## v1.1.0-alpha.1
