@@ -334,7 +334,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         if (Mod::get()->getSettingValue<bool>("early-vs-mode")) {
             if (auto menu = this->getChildByID("creator-buttons-menu")) {
                 if (auto versusBtn = typeinfo_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
-                    if (auto sprite = static_cast<CCRGBAProtocol*>(versusBtn->getNormalImage())) {
+                    if (auto sprite = typeinfo_cast<CCRGBAProtocol*>(versusBtn->getNormalImage())) {
                         sprite->setColor({255, 255, 255});
                         sprite->setOpacity(255);
                     }
