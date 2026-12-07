@@ -9,12 +9,10 @@
 
 using namespace geode::prelude;
 
-// Global SEIZECRAFTS VS match state
 bool g_vsModeEnabled = false;
 int g_p1Deaths = 0;
 int g_p2Deaths = 0;
 
-// Helper 1: One-time Safe Mode warning
 void showSafeModeWarningOnce() {
     if (Mod::get()->getSavedValue<bool>("seen-safe-warning")) {
         return;
@@ -28,7 +26,6 @@ void showSafeModeWarningOnce() {
     )->show();
 }
 
-// Helper 2: Convert rank ID (1..11) to Difficulty Rank Name
 std::string getRankName(int rank) {
     switch (rank) {
         case 1: return "Auto";
@@ -46,16 +43,15 @@ std::string getRankName(int rank) {
     }
 }
 
-// Helper 3: Detect a level's difficulty rank (1..11)
 int getLevelRank(GJGameLevel* level) {
     if (level->m_autoLevel) return 1;
     if (level->m_demon) {
         switch (level->m_demonDifficulty) {
-            case 3: return 7;  // Easy Demon
-            case 4: return 8;  // Medium Demon
-            case 5: return 10; // Insane Demon
-            case 6: return 11; // Extreme Demon
-            default: return 9; // Hard Demon
+            case 3: return 7;
+            case 4: return 8;
+            case 5: return 10;
+            case 6: return 11;
+            default: return 9;
         }
     }
     int diff = static_cast<int>(level->getAverageDifficulty());
@@ -63,7 +59,6 @@ int getLevelRank(GJGameLevel* level) {
     return 1;
 }
 
-// Helper 4: Finisher text based on equipped shop finisher
 std::string getFinisherText() {
     std::string finisher = Mod::get()->getSavedValue<std::string>("equipped-finisher", "Default");
     if (finisher == "Lightning") return "\n[FINISHER: ZEUS LIGHTNING STRIKE!]";
@@ -72,22 +67,21 @@ std::string getFinisherText() {
     return "\n[FINISHER: CLASSIC KO!]";
 }
 
-// Helper 5: Buy or equip an Aura / Finisher with Gold
 void buyOrEquipItem(std::string saveKey, std::string equipKey, std::string itemName, int cost) {
     int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
     bool owned = Mod::get()->getSavedValue<bool>(saveKey, false);
 
     if (owned) {
         Mod::get()->setSavedValue(equipKey, itemName);
-        FLAlertLayer::create("VS Shop", "Equipped <cg>" + itemName + "</c>!", "Nice!")->show();
+        FLAlertLayer::create("VS Shop", "Equipped " + itemName + "!", "Nice!")->show();
         return;
     }
 
     if (gold < cost) {
         FLAlertLayer::create(
             "Not Enough Gold",
-            "You need <cy>" + std::to_string(cost) + " Gold</c> for <cg>" + itemName +
-            "</c>.\nYou currently have <cy>" + std::to_string(gold) + " Gold</c>.",
+            "You need " + std::to_string(cost) + " Gold for " + itemName +
+            ".\nYou currently have " + std::to_string(gold) + " Gold.",
             "OK"
         )->show();
         return;
@@ -100,13 +94,12 @@ void buyOrEquipItem(std::string saveKey, std::string equipKey, std::string itemN
 
     FLAlertLayer::create(
         "Purchased!",
-        "Bought & equipped <cg>" + itemName + "</c> for <cy>" + std::to_string(cost) +
-        " Gold</c>!\nRemaining Gold: <cy>" + std::to_string(gold) + "</c>",
+        "Bought & equipped " + itemName + " for " + std::to_string(cost) +
+        " Gold!\nRemaining Gold: " + std::to_string(gold),
         "Awesome!"
     )->show();
 }
 
-// Helper 6: Open the SEIZECRAFTS VS Gold Shop
 void openVSShop() {
     int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
     std::string aura = Mod::get()->getSavedValue<std::string>("equipped-aura", "None");
@@ -114,8 +107,8 @@ void openVSShop() {
 
     geode::createQuickPopup(
         "SEIZECRAFTS VS Shop",
-        "Your Gold: <cy>" + std::to_string(gold) + "</c>\n"
-        "Equipped Aura: <cg>" + aura + "</c> | Finisher: <cg>" + finisher + "</c>\n\n"
+        "Your Gold: " + std::to_string(gold) + "\n"
+        "Equipped Aura: " + aura + " | Finisher: " + finisher + "\n\n"
         "Choose a category to buy/equip:",
         "Auras (40G)",
         "Finishers (60G)",
@@ -163,7 +156,6 @@ $execute {
     });
 }
 
-// 1. Speedhack Hook (uses your float "speedhack" setting directly)
 class $modify(MyCCScheduler, CCScheduler) {
     void update(float dt) {
         float speed = static_cast<float>(Mod::get()->getSettingValue<double>("speedhack"));
@@ -174,7 +166,6 @@ class $modify(MyCCScheduler, CCScheduler) {
     }
 };
 
-// 2. Solid Wave Trail Hook ("solid-trail")
 class $modify(MyPlayerObject, PlayerObject) {
     void update(float dt) {
         PlayerObject::update(dt);
@@ -185,7 +176,6 @@ class $modify(MyPlayerObject, PlayerObject) {
     }
 };
 
-// 3. Floating Menu Button Hook ("show-floating-button" & "menu-scale")
 class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) {
@@ -226,7 +216,6 @@ class $modify(MyMenuLayer, MenuLayer) {
     }
 };
 
-// 4. PlayLayer Hook (Safe Mode + Auto Safe + SEIZECRAFTS VS + Active Aura)
 class $modify(MyPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
@@ -240,8 +229,8 @@ class $modify(MyPlayLayer, PlayLayer) {
             if (levelRank != myRank) {
                 FLAlertLayer::create(
                     "Rank Locked!",
-                    "Your current VS Rank is <cy>" + getRankName(myRank) +
-                    "</c>. You can only battle in <cg>" + getRankName(myRank) + "</c> levels!",
+                    "Your current VS Rank is " + getRankName(myRank) +
+                    ". You can only battle in " + getRankName(myRank) + " levels!",
                     "OK"
                 )->show();
             } else {
@@ -280,3 +269,25 @@ class $modify(MyPlayLayer, PlayLayer) {
     }
 
     void destroyPlayer(PlayerObject* player, GameObject* object) {
+        if (g_vsModeEnabled && Mod::get()->getSettingValue<bool>("early-vs-mode") && object != this->m_anticheatSpike) {
+            if (player == this->m_player1) {
+                g_p1Deaths++;
+            } else if (player == this->m_player2) {
+                g_p2Deaths++;
+            }
+
+            if (g_p1Deaths >= 3 || g_p2Deaths >= 3) {
+                bool p1Won = (g_p2Deaths >= 3);
+                g_p1Deaths = 0;
+                g_p2Deaths = 0;
+
+                int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
+                int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
+
+                std::string resultMsg;
+                if (p1Won) {
+                    gold += 20;
+                    Mod::get()->setSavedValue("vs-gold", gold);
+
+                    if (myRank < 11) {
+                        myRank++;
