@@ -12,7 +12,6 @@
 	"description": "Menu To Customize GD, Some Features Released In Beta Versions, Are Experimental Until Version Out Of Beta",
 	"dependencies": {
 	"geode.node-ids": ">=v1.24.1",
-	"hiimjustin000.geode_in_pause_menu": ">=v1.1.4"
 	},
     "optional-dependencies": {
 	"dankmeme.globed2": ">=v2.3.1"
@@ -79,15 +78,15 @@
 			"name": "Coming In v1.2.0!"
 		},
 		"speedhack": {
-			"type": "string",
+			"type": "bool",
 			"name": "Speed Hack",
 			"description": "Speeds Up/Slows Down Your Game",
-			"default": "Coming In v1.2.0"
+			"default": false
 		},
 		"early-vs-mode": {
-			"type": "string",
+			"type": "bool",
 			"name": "Versus Mode(early Access)",
-			"default": "Coming In v1.2.0"
+			"default": true
 		}
 	},
 		"links": {
