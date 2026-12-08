@@ -4,7 +4,6 @@
 #include <Geode/modify/CCScheduler.hpp>
 #include <Geode/modify/CreatorLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
-#include <Geode/modify/MenuLayer.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 
 using namespace geode::prelude;
@@ -155,6 +154,101 @@ $execute {
     });
 }
 
+// 1. Draggable Floating Button Overlay (Visible Everywhere)
+class SeizeFloatingOverlay : public CCLayer {
+protected:
+    CCSprite* m_spr = nullptr;
+    CCPoint m_touchStart = {0.f, 0.f};
+    CCPoint m_btnStart = {0.f, 0.f};
+    bool m_isDragging = false;
+
+public:
+    static SeizeFloatingOverlay* create() {
+        auto ret = new SeizeFloatingOverlay();
+        if (ret && ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+
+    bool init() override {
+        if (!CCLayer::init()) return false;
+
+        this->setID("seizecrafts-floating-overlay");
+        this->setZOrder(10000);
+        this->setTouchEnabled(true);
+        CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this, -500, true);
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        float savedX = static_cast<float>(Mod::get()->getSavedValue<double>("float-x", 35.0));
+        float savedY = static_cast<float>(Mod::get()->getSavedValue<double>("float-y", winSize.height / 2.0));
+        float scale = static_cast<float>(Mod::get()->getSettingValue<double>("menu-scale"));
+
+        m_spr = CircleButtonSprite::createWithSpriteFrameName(
+            "GJ_optionsBtn_001.png",
+            1.0f,
+            CircleBaseColor::Green,
+            CircleBaseSize::Small
+        );
+        m_spr->setScale(scale);
+        m_spr->setPosition({savedX, savedY});
+        this->addChild(m_spr);
+
+        this->scheduleUpdate();
+        return true;
+    }
+
+    void update(float dt) override {
+        bool visible = Mod::get()->getSettingValue<bool>("show-floating-button");
+        m_spr->setVisible(visible);
+        float scale = static_cast<float>(Mod::get()->getSettingValue<double>("menu-scale"));
+        m_spr->setScale(scale);
+    }
+
+    bool ccTouchBegan(CCTouch* touch, CCEvent* event) override {
+        if (!m_spr || !m_spr->isVisible()) return false;
+
+        CCPoint touchPos = touch->getLocation();
+        CCRect box = m_spr->boundingBox();
+        if (box.containsPoint(touchPos)) {
+            m_touchStart = touchPos;
+            m_btnStart = m_spr->getPosition();
+            m_isDragging = false;
+            return true;
+        }
+        return false;
+    }
+
+    void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
+        CCPoint touchPos = touch->getLocation();
+        if (ccpDistance(touchPos, m_touchStart) > 8.f) {
+            m_isDragging = true;
+        }
+        if (m_isDragging) {
+            m_spr->setPosition(m_btnStart + (touchPos - m_touchStart));
+        }
+    }
+
+    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
+        if (m_isDragging) {
+            CCPoint finalPos = m_spr->getPosition();
+            Mod::get()->setSavedValue("float-x", static_cast<double>(finalPos.x));
+            Mod::get()->setSavedValue("float-y", static_cast<double>(finalPos.y));
+        } else {
+            geode::openSettingsPopup(Mod::get());
+        }
+        m_isDragging = false;
+    }
+};
+
+$on_mod(Loaded) {
+    auto overlay = SeizeFloatingOverlay::create();
+    SceneManager::get()->keepAcrossScenes(overlay);
+}
+
+// 2. Speedhack Hook
 class $modify(MyCCScheduler, CCScheduler) {
     void update(float dt) {
         float speed = static_cast<float>(Mod::get()->getSettingValue<double>("speedhack"));
@@ -165,6 +259,7 @@ class $modify(MyCCScheduler, CCScheduler) {
     }
 };
 
+// 3. Solid Wave Trail Hook
 class $modify(MyPlayerObject, PlayerObject) {
     void update(float dt) {
         PlayerObject::update(dt);
@@ -175,46 +270,7 @@ class $modify(MyPlayerObject, PlayerObject) {
     }
 };
 
-class $modify(MyMenuLayer, MenuLayer) {
-    bool init() {
-        if (!MenuLayer::init()) {
-            return false;
-        }
-
-        if (Mod::get()->getSettingValue<bool>("show-floating-button")) {
-            auto winSize = CCDirector::sharedDirector()->getWinSize();
-            float scale = static_cast<float>(Mod::get()->getSettingValue<double>("menu-scale"));
-
-            auto spr = CircleButtonSprite::createWithSpriteFrameName(
-                "GJ_optionsBtn_001.png",
-                1.0f,
-                CircleBaseColor::Green,
-                CircleBaseSize::Small
-            );
-            spr->setScale(scale);
-
-            auto btn = CCMenuItemSpriteExtra::create(
-                spr,
-                this,
-                menu_selector(MyMenuLayer::onFloatingMenuBtn)
-            );
-            btn->setID("seizecrafts-floating-btn");
-
-            auto menu = CCMenu::create();
-            menu->setPosition({30.f, winSize.height / 2.f});
-            menu->addChild(btn);
-            menu->setZOrder(999);
-            this->addChild(menu);
-        }
-
-        return true;
-    }
-
-    void onFloatingMenuBtn(CCObject* sender) {
-        geode::openSettingsPopup(Mod::get());
-    }
-};
-
+// 4. PlayLayer Hook (Safe Mode + SEIZECRAFTS VS + Active Aura)
 class $modify(MyPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) {
@@ -311,6 +367,7 @@ class $modify(MyPlayLayer, PlayLayer) {
     }
 };
 
+// 5. Practice Music & Music Customizer Hook
 class $modify(MyGameStatsManager, GameStatsManager) {
     bool isItemUnlocked(UnlockType type, int key) {
         if (type == UnlockType::GJItem) {
@@ -325,6 +382,7 @@ class $modify(MyGameStatsManager, GameStatsManager) {
     }
 };
 
+// 6. CreatorLayer Versus Button Hook
 class $modify(MyCreatorLayer, CreatorLayer) {
     bool init() {
         if (!CreatorLayer::init()) {
@@ -363,18 +421,3 @@ class $modify(MyCreatorLayer, CreatorLayer) {
             "Gold Shop",
             [](auto, bool openShopBtn) {
                 if (!openShopBtn) {
-                    g_vsModeEnabled = !g_vsModeEnabled;
-                    g_p1Deaths = 0;
-                    g_p2Deaths = 0;
-                    FLAlertLayer::create(
-                        "SEIZECRAFTS VS",
-                        g_vsModeEnabled ? "VS Mode is now ENABLED!" : "VS Mode is now DISABLED.",
-                        "OK"
-                    )->show();
-                } else {
-                    openVSShop();
-                }
-            }
-        );
-    }
-};
