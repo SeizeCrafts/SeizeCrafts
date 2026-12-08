@@ -11,7 +11,7 @@
 	"developer": "Areskai2026",
 	"description": "Menu To Customize GD, Some Features Released In Beta Versions, Are Experimental Until Version Out Of Beta",
 	"dependencies": {
-	"geode.node-ids": ">=v1.24.1",
+	"geode.node-ids": ">=v1.24.1"
 	},
     "optional-dependencies": {
 	"dankmeme.globed2": ">=v2.3.1"
@@ -75,7 +75,7 @@
 		},
 		"v1.2.0": {
 			"type": "title",
-			"name": "Coming In v1.2.0!"
+			"name": "Others(v2.0.0+)"
 		},
 		"speedhack": {
 			"type": "bool",
