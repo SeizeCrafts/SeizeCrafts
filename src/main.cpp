@@ -245,7 +245,7 @@ public:
 
 $on_mod(Loaded) {
     auto overlay = SeizeFloatingOverlay::create();
-    SceneManager::get()->keepAcrossScenes(overlay);
+    OverlayManager::get()->keepAcrossScenes(overlay);
 }
 
 // 2. Speedhack Hook
