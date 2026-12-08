@@ -404,7 +404,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         return true;
     }
 
-    void onSeizeVersus(CCObject* sender) {
+        void onSeizeVersus(CCObject* sender) {
         int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
         int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
         bool isCrown = Mod::get()->getSavedValue<bool>("vs-crown", false);
@@ -421,3 +421,18 @@ class $modify(MyCreatorLayer, CreatorLayer) {
             "Gold Shop",
             [](auto, bool openShopBtn) {
                 if (!openShopBtn) {
+                    g_vsModeEnabled = !g_vsModeEnabled;
+                    g_p1Deaths = 0;
+                    g_p2Deaths = 0;
+                    FLAlertLayer::create(
+                        "SEIZECRAFTS VS",
+                        g_vsModeEnabled ? "VS Mode is now ENABLED!" : "VS Mode is now DISABLED.",
+                        "OK"
+                    )->show();
+                } else {
+                    openVSShop();
+                }
+            }
+        );
+    }
+};
