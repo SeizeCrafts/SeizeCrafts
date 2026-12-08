@@ -13,9 +13,7 @@ int g_p1Deaths = 0;
 int g_p2Deaths = 0;
 
 void showSafeModeWarningOnce() {
-    if (Mod::get()->getSavedValue<bool>("seen-safe-warning")) {
-        return;
-    }
+    if (Mod::get()->getSavedValue<bool>("seen-safe-warning")) return;
     Mod::get()->setSavedValue("seen-safe-warning", true);
 
     FLAlertLayer::create(
@@ -39,6 +37,23 @@ std::string getRankName(int rank) {
         case 10: return "Insane Demon";
         case 11: return "Extreme Demon";
         default: return "Auto";
+    }
+}
+
+std::string getRankSpriteName(int rank) {
+    switch (rank) {
+        case 1: return "difficulty_auto_btn_001.png";
+        case 2: return "difficulty_01_btn_001.png";
+        case 3: return "difficulty_02_btn_001.png";
+        case 4: return "difficulty_03_btn_001.png";
+        case 5: return "difficulty_04_btn_001.png";
+        case 6: return "difficulty_05_btn_001.png";
+        case 7: return "difficulty_07_btn2_001.png";
+        case 8: return "difficulty_08_btn2_001.png";
+        case 9: return "difficulty_06_btn_001.png";
+        case 10: return "difficulty_09_btn2_001.png";
+        case 11: return "difficulty_10_btn2_001.png";
+        default: return "difficulty_auto_btn_001.png";
     }
 }
 
@@ -144,17 +159,169 @@ void openVSShop() {
         }
     );
 }
+
+// Broke Shopkeeper Bot (Official GD Scratch/Shopkeeper DialogLayer at 500+ Gold)
+void triggerBrokeShopkeeperBot() {
+    int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
+    int lastMilestone = Mod::get()->getSavedValue<int>("shopkeeper-milestone", 0);
+
+    int currentMilestone = (gold / 500) * 500;
+    if (gold < 500 || currentMilestone <= lastMilestone) {
+        return;
+    }
+
+    Mod::get()->setSavedValue("shopkeeper-milestone", currentMilestone);
+
+    auto dialogs = CCArray::create();
+    dialogs->addObject(DialogObject::create(
+        "Broke Shopkeeper",
+        "WOAH! How do you get so many?",
+        17,
+        1.0f,
+        false,
+        ccColor3B{255, 255, 255}
+    ));
+    dialogs->addObject(DialogObject::create(
+        "Broke Shopkeeper",
+        "Can you visit my shop? Im broke",
+        17,
+        1.0f,
+        false,
+        ccColor3B{255, 255, 255}
+    ));
+
+    if (auto dialogLayer = DialogLayer::createWithObjects(dialogs, 2)) {
+        dialogLayer->addToMainScene();
+        dialogLayer->animateInRandomSide();
+    }
+}
+// Full-Screen SEIZECRAFTS VS Lobby Scene (Tipp7-style Lobby + Rank Face + Globed Room)
+class SeizeVersusLayer : public CCLayer {
+public:
+    static SeizeVersusLayer* create() {
+        auto ret = new SeizeVersusLayer();
+        if (ret && ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+
+    bool init() override {
+        if (!CCLayer::init()) return false;
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+
+        auto bg = CCSprite::create("GJ_gradientBG.png");
+        bg->setScaleX(winSize.width / bg->getContentSize().width);
+        bg->setScaleY(winSize.height / bg->getContentSize().height);
+        bg->setAnchorPoint({0.f, 0.f});
+        bg->setColor(ccColor3B{18, 26, 56});
+        this->addChild(bg);
+
+        auto title = CCLabelBMFont::create("SEIZECRAFTS VS LOBBY", "goldFont.fnt");
+        title->setPosition({winSize.width / 2.f, winSize.height - 32.f});
+        title->setScale(0.85f);
+        this->addChild(title);
+
+        int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
+        int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
+        bool isCrown = Mod::get()->getSavedValue<bool>("vs-crown", false);
+
+        // Rank Face Sprite
+        auto faceSpr = CCSprite::createWithSpriteFrameName(getRankSpriteName(myRank).c_str());
+        if (!faceSpr) {
+            faceSpr = CCSprite::createWithSpriteFrameName("difficulty_01_btn_001.png");
+        }
+        faceSpr->setPosition({winSize.width / 2.f, winSize.height / 2.f + 42.f});
+        faceSpr->setScale(1.4f);
+        this->addChild(faceSpr);
+
+        if (isCrown) {
+            if (auto crown = CCSprite::createWithSpriteFrameName("GJ_crown_001.png")) {
+                crown->setPosition({winSize.width / 2.f, winSize.height / 2.f + 88.f});
+                this->addChild(crown);
+            }
+        }
+
+        std::string rankLine = "Rank: " + getRankName(myRank) + (isCrown ? " (CROWN)" : "");
+        auto rankLabel = CCLabelBMFont::create(rankLine.c_str(), "bigFont.fnt");
+        rankLabel->setPosition({winSize.width / 2.f, winSize.height / 2.f - 10.f});
+        rankLabel->setScale(0.55f);
+        this->addChild(rankLabel);
+
+        std::string goldLine = "Gold: " + std::to_string(gold) + " (+20 per win)";
+        auto goldLabel = CCLabelBMFont::create(goldLine.c_str(), "goldFont.fnt");
+        goldLabel->setPosition({winSize.width / 2.f, winSize.height / 2.f - 36.f});
+        goldLabel->setScale(0.6f);
+        this->addChild(goldLabel);
+
+        auto menu = CCMenu::create();
+        menu->setPosition({0.f, 0.f});
+        this->addChild(menu);
+
+        // Back Button
+        auto backSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+        auto backBtn = CCMenuItemSpriteExtra::create(backSpr, this, menu_selector(SeizeVersusLayer::onBack));
+        backBtn->setPosition({28.f, winSize.height - 28.f});
+        menu->addChild(backBtn);
+
+        // Make Match (Globed 2P Room) Button
+        auto matchSpr = ButtonSprite::create("Make Match (Globed 2P)", "goldFont.fnt", "GJ_button_01.png", 0.8f);
+        auto matchBtn = CCMenuItemSpriteExtra::create(matchSpr, this, menu_selector(SeizeVersusLayer::onMakeMatch));
+        matchBtn->setPosition({winSize.width / 2.f - 105.f, 55.f});
+        menu->addChild(matchBtn);
+
+        // Gold Shop Button
+        auto shopSpr = ButtonSprite::create("VS Gold Shop", "goldFont.fnt", "GJ_button_02.png", 0.8f);
+        auto shopBtn = CCMenuItemSpriteExtra::create(shopSpr, this, menu_selector(SeizeVersusLayer::onOpenShop));
+        shopBtn->setPosition({winSize.width / 2.f + 115.f, 55.f});
+        menu->addChild(shopBtn);
+
+        this->setKeypadEnabled(true);
+        return true;
+    }
+
+    void onMakeMatch(CCObject*) {
+        g_vsModeEnabled = true;
+        g_p1Deaths = 0;
+        g_p2Deaths = 0;
+
+        int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
+        FLAlertLayer::create(
+            "Globed 2P Room Required",
+            "VS Mode is now ACTIVE!\n"
+            "1. Open Globed from the Main Menu and create/join a 2-Player Room.\n"
+            "2. Enter any " + getRankName(myRank) + " level with at least 2 players.\n"
+            "3. First player to 3 deaths loses!",
+            "Let's Go!"
+        )->show();
+    }
+
+    void onOpenShop(CCObject*) {
+        openVSShop();
+    }
+
+    void onBack(CCObject*) {
+        CCDirector::sharedDirector()->popSceneWithTransition(0.3f, PopTransition::kPopTransitionFade);
+    }
+
+    void keyBackClicked() override {
+        onBack(nullptr);
+    }
+};
+
 $execute {
     listenForSettingChanges<bool>("auto-safe", [](bool value) {
         if (!value) showSafeModeWarningOnce();
     });
-
     listenForSettingChanges<bool>("safe-mode", [](bool value) {
         if (!value) showSafeModeWarningOnce();
     });
 }
 
-// 1. Draggable Floating Button Overlay (Visible Everywhere)
+// Draggable Floating UI Button (Visible Everywhere via OverlayManager)
 class SeizeFloatingOverlay : public CCLayer {
 protected:
     CCSprite* m_spr = nullptr;
@@ -201,18 +368,14 @@ public:
     }
 
     void update(float dt) override {
-        bool visible = Mod::get()->getSettingValue<bool>("show-floating-button");
-        m_spr->setVisible(visible);
-        float scale = static_cast<float>(Mod::get()->getSettingValue<double>("menu-scale"));
-        m_spr->setScale(scale);
+        m_spr->setVisible(Mod::get()->getSettingValue<bool>("show-floating-button"));
+        m_spr->setScale(static_cast<float>(Mod::get()->getSettingValue<double>("menu-scale")));
     }
 
-    bool ccTouchBegan(CCTouch* touch, CCEvent* event) override {
+    bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
         if (!m_spr || !m_spr->isVisible()) return false;
-
         CCPoint touchPos = touch->getLocation();
-        CCRect box = m_spr->boundingBox();
-        if (box.containsPoint(touchPos)) {
+        if (m_spr->boundingBox().containsPoint(touchPos)) {
             m_touchStart = touchPos;
             m_btnStart = m_spr->getPosition();
             m_isDragging = false;
@@ -221,17 +384,13 @@ public:
         return false;
     }
 
-    void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
+    void ccTouchMoved(CCTouch* touch, CCEvent*) override {
         CCPoint touchPos = touch->getLocation();
-        if (ccpDistance(touchPos, m_touchStart) > 8.f) {
-            m_isDragging = true;
-        }
-        if (m_isDragging) {
-            m_spr->setPosition(m_btnStart + (touchPos - m_touchStart));
-        }
+        if (ccpDistance(touchPos, m_touchStart) > 8.f) m_isDragging = true;
+        if (m_isDragging) m_spr->setPosition(m_btnStart + (touchPos - m_touchStart));
     }
 
-    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
+    void ccTouchEnded(CCTouch*, CCEvent*) override {
         if (m_isDragging) {
             CCPoint finalPos = m_spr->getPosition();
             Mod::get()->setSavedValue("float-x", static_cast<double>(finalPos.x));
@@ -244,22 +403,17 @@ public:
 };
 
 $on_mod(Loaded) {
-    auto overlay = SeizeFloatingOverlay::create();
-    OverlayManager::get()->addChild(overlay);
+    OverlayManager::get()->addChild(SeizeFloatingOverlay::create());
 }
 
-// 2. Speedhack Hook
 class $modify(MyCCScheduler, CCScheduler) {
     void update(float dt) {
         float speed = static_cast<float>(Mod::get()->getSettingValue<double>("speedhack"));
-        if (speed != 1.0f && speed > 0.0f) {
-            dt *= speed;
-        }
+        if (speed != 1.0f && speed > 0.0f) dt *= speed;
         CCScheduler::update(dt);
     }
 };
 
-// 3. Solid Wave Trail Hook
 class $modify(MyPlayerObject, PlayerObject) {
     void update(float dt) {
         PlayerObject::update(dt);
@@ -270,27 +424,31 @@ class $modify(MyPlayerObject, PlayerObject) {
     }
 };
 
-// 4. PlayLayer Hook (Safe Mode + SEIZECRAFTS VS + Active Aura)
 class $modify(MyPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, dontCreateObjects)) {
-            return false;
-        }
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
         if (g_vsModeEnabled && Mod::get()->getSettingValue<bool>("early-vs-mode")) {
             int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
             int levelRank = getLevelRank(level);
 
-            if (levelRank != myRank) {
+            // Check if Globed is loaded and has at least 2 players in the room
+            bool globedLoaded = Loader::get()->isModLoaded("dankmeme.globed2");
+            int playerCount = this->getChildrenCount();
+
+            if (!globedLoaded) {
                 FLAlertLayer::create(
-                    "Rank Locked!",
-                    "Your current VS Rank is " + getRankName(myRank) +
-                    ". You can only battle in " + getRankName(myRank) + " levels!",
+                    "Globed Required",
+                    "Install and enable Globed to play SEIZECRAFTS VS!",
                     "OK"
                 )->show();
-            } else {
-                this->m_levelSettings->m_twoPlayerMode = true;
-                this->toggleDualMode(nullptr, true, this->m_player1, true);
+            } else if (levelRank != myRank) {
+                FLAlertLayer::create(
+                    "Rank Locked!",
+                    "Your VS Rank is " + getRankName(myRank) +
+                    ". Pick a " + getRankName(myRank) + " level to battle!",
+                    "OK"
+                )->show();
             }
         }
 
@@ -303,136 +461,4 @@ class $modify(MyPlayLayer, PlayLayer) {
         if (g_vsModeEnabled && this->m_player1) {
             std::string aura = Mod::get()->getSavedValue<std::string>("equipped-aura", "None");
             if (aura == "Cyan Neon") {
-                this->m_player1->setColor({0, 255, 255});
-                this->m_player1->setSecondColor({120, 255, 255});
-            } else if (aura == "Golden Crown") {
-                this->m_player1->setColor({255, 215, 0});
-                this->m_player1->setSecondColor({255, 245, 150});
-            }
-        }
-    }
-
-    void levelComplete() {
-        bool safe = Mod::get()->getSettingValue<bool>("safe-mode");
-        float speed = static_cast<float>(Mod::get()->getSettingValue<double>("speedhack"));
-        bool autoSafe = Mod::get()->getSettingValue<bool>("auto-safe") && (speed != 1.0f);
-
-        if (safe || autoSafe || g_vsModeEnabled) {
-            this->m_isTestMode = true;
-        }
-        PlayLayer::levelComplete();
-    }
-
-    void destroyPlayer(PlayerObject* player, GameObject* object) {
-        if (g_vsModeEnabled && Mod::get()->getSettingValue<bool>("early-vs-mode") && object != this->m_anticheatSpike) {
-            if (player == this->m_player1) {
-                g_p1Deaths++;
-            } else if (player == this->m_player2) {
-                g_p2Deaths++;
-            }
-
-            if (g_p1Deaths >= 3 || g_p2Deaths >= 3) {
-                bool p1Won = (g_p2Deaths >= 3);
-                g_p1Deaths = 0;
-                g_p2Deaths = 0;
-
-                int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
-                int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
-
-                std::string resultMsg;
-                if (p1Won) {
-                    gold += 20;
-                    Mod::get()->setSavedValue("vs-gold", gold);
-
-                    if (myRank < 11) {
-                        myRank++;
-                        Mod::get()->setSavedValue("vs-rank", myRank);
-                    }
-
-                    bool isCrown = (myRank >= 7);
-                    Mod::get()->setSavedValue("vs-crown", isCrown);
-
-                    std::string crownTag = isCrown ? " [CROWN RANK!]" : "";
-                    resultMsg = "Player 1 Wins! +20 Gold (Total: " + std::to_string(gold) +
-                                ")\nNew Rank: " + getRankName(myRank) + crownTag + getFinisherText();
-                } else {
-                    resultMsg = "Player 2 Wins! Player 1 hit 3 deaths." + getFinisherText();
-                }
-
-                FLAlertLayer::create("SEIZECRAFTS VS", resultMsg, "GG!")->show();
-            }
-        }
-
-        PlayLayer::destroyPlayer(player, object);
-    }
-};
-
-// 5. Practice Music & Music Customizer Hook
-class $modify(MyGameStatsManager, GameStatsManager) {
-    bool isItemUnlocked(UnlockType type, int key) {
-        if (type == UnlockType::GJItem) {
-            if (key == 17 && Mod::get()->getSettingValue<bool>("practice-music")) {
-                return true;
-            }
-            if (key == 16 && Mod::get()->getSettingValue<bool>("music-customizer")) {
-                return true;
-            }
-        }
-        return GameStatsManager::isItemUnlocked(type, key);
-    }
-};
-
-// 6. CreatorLayer Versus Button Hook
-class $modify(MyCreatorLayer, CreatorLayer) {
-    bool init() {
-        if (!CreatorLayer::init()) {
-            return false;
-        }
-
-        if (Mod::get()->getSettingValue<bool>("early-vs-mode")) {
-            if (auto menu = this->getChildByID("creator-buttons-menu")) {
-                if (auto versusBtn = static_cast<CCMenuItemSpriteExtra*>(menu->getChildByID("versus-button"))) {
-                    if (auto sprite = typeinfo_cast<CCRGBAProtocol*>(versusBtn->getNormalImage())) {
-                        sprite->setColor(ccColor3B{255, 255, 255});
-                        sprite->setOpacity(255);
-                    }
-                    versusBtn->setTarget(this, menu_selector(MyCreatorLayer::onSeizeVersus));
-                }
-            }
-        }
-
-        return true;
-    }
-
-        void onSeizeVersus(CCObject* sender) {
-        int myRank = Mod::get()->getSavedValue<int>("vs-rank", 1);
-        int gold = Mod::get()->getSavedValue<int>("vs-gold", 0);
-        bool isCrown = Mod::get()->getSavedValue<bool>("vs-crown", false);
-
-        std::string status = g_vsModeEnabled ? "ON" : "OFF";
-        std::string crownText = isCrown ? " [CROWN RANK]" : "";
-
-        geode::createQuickPopup(
-            "SEIZECRAFTS VS",
-            "VS Mode: " + status + "\n"
-            "Rank: " + getRankName(myRank) + crownText + " | Gold: " + std::to_string(gold) + "\n"
-            "Rule: Tap together (Left = P1, Right = P2). 3 Deaths = Defeat!",
-            g_vsModeEnabled ? "Turn OFF" : "Turn ON",
-            "Gold Shop",
-            [](auto, bool openShopBtn) {
-                if (!openShopBtn) {
-                    g_vsModeEnabled = !g_vsModeEnabled;
-                    g_p1Deaths = 0;
-                    g_p2Deaths = 0;
-                    FLAlertLayer::create(
-                        "SEIZECRAFTS VS",
-                        g_vsModeEnabled ? "VS Mode is now ENABLED!" : "VS Mode is now DISABLED.",
-                        "OK"
-                    )->show();
-                } else {
-                    openVSShop();
-                }
-            }
-        );
-    }
-};
+                this->m_player1->setColor(ccColor3B{0, 255, 255});
