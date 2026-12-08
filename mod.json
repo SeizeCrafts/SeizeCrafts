@@ -9,12 +9,10 @@
 	"name": "SeizeCrafts",
 	"version": "v2.0.0",
 	"developer": "Areskai2026",
-	"description": "Menu To Customize GD, Some Features Released In Beta Versions, Are Experimental Until Version Out Of Beta",
+	"description": "A Mod Menu To Get Early Access To Delayed/ Previewed Features, Also Has Other Settings.",
 	"dependencies": {
-	"geode.node-ids": ">=v1.24.1"
-	},
-    "optional-dependencies": {
-	"dankmeme.globed2": ">=v2.3.1"
+	"geode.node-ids": ">=1.24.1",
+		"dankmeme.globed2": ">=2.3.1"
 	},
 	"settings": {
 		"platform-settings": {
@@ -47,8 +45,7 @@
 				},
 			"game-settings": {
 				"type": "title",
-				"name": "Game(v1.1.0)",
-				"default": ""
+				"name": "Game(v1.1.0)"
 			},
 		"practice-music": {
 			"type": "bool",
@@ -73,9 +70,9 @@
 			"name": "Safe Mode",
 			"default": false
 		},
-		"v1.2.0": {
+		"v2.0.0": {
 			"type": "title",
-			"name": "Others(v2.0.0+)"
+			"name": "Cheats(v2.0.0+)"
 		},
 		"speedhack": {
 			"type": "bool",
@@ -85,7 +82,7 @@
 		},
 		"early-vs-mode": {
 			"type": "bool",
-			"name": "Versus Mode(early Access)",
+			"name": "Versus Mode",
 			"default": true
 		}
 	},
