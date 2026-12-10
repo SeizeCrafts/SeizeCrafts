@@ -41,12 +41,18 @@ std::vector<VSPlayer> players;
 VSMatchPhase phase = VSMatchPhase::Lobby;
 int currentPlayerIndex = 0;
 
+int getCurrentPlayerIndex() const {
+  return currentPlayerIndex;
+}
 void nextTurn() {
   if (players.empty()) {
     return;
   }
-int getCurrentPlayerIndex() const {
-  return currentPlayerIndex;
+  currentPlayerIndex++;
+
+  if (currentPlayerIndex >= players.size()) {
+    currentPlayerIndex = 0;
+  }
 }
   VSPlayer* getCurrentPlayer() {
     if (players.empty()) {
@@ -63,13 +69,6 @@ int getCurrentPlayerIndex() const {
   bool canStartMatch() const {
     return players.size() >= 2;
   }
-  
-  currentPlayerIndex++;
-
-  if (currentPlayerIndex >= players.size()) {
-    currentPlayerIndex = 0;
-  }
-}
 
 void addPlayer(VSPlayer player) {
   if (players.size() >= 8) {
