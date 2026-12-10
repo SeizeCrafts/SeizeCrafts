@@ -13,6 +13,20 @@ bool isConnected = true;
 
 int attemptsUsed = 0;
 int bestPercent = 0;
+void recordAttempt(int percent) {
+  if (percent < 0 || percent > 100)
+    return;
+}
+  if (attemptsUsed >= 3) {
+    return;
+  }
+
+  attemptsUsed++;
+
+  if (percent > bestPercent) {
+    bestPercent = percent;
+  }
+}
 };
 
 enum class VSMatchPhase {
