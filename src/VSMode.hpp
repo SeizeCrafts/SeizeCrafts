@@ -41,6 +41,17 @@ std::vector<VSPlayer> players;
 VSMatchPhase phase = VSMatchPhase::Lobby;
 
 int currentPlayerIndex = 0;
+void nextTurn() {
+  if (players.empty()) {
+    return;
+  }
+
+  currentPlayerIndex++;
+
+  if (currentPlayerIndex >= players.size()) {
+    currentPlayerIndex = 0;
+  }
+}
 
 void addPlayer(VSPlayer player) {
   if (player.size() >= 8) {
