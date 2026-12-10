@@ -30,9 +30,9 @@ void recordAttempt(int percent) {
 };
 
 enum class VSMatchPhase {
-Lobby,
-Playing,
-Finished
+     Lobby,
+     Playing,
+     Finished
 };
 
 struct VSMatch {
