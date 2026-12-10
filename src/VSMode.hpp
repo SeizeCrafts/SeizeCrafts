@@ -49,11 +49,17 @@ int getCurrentPlayerIndex() const {
   return currentPlayerIndex;
 }
   VSPlayer* getCurrentPlayer() {
-    if (players.empty()) {
+    if (player.empty()) {
       return nullptr;
     }
+
+    if (currentPlayerIndex >= players.size()) {
+      return nullptr;
+    }
+
     return &players[currentPlayerIndex];
   }
+  
   currentPlayerIndex++;
 
   if (currentPlayerIndex >= players.size()) {
