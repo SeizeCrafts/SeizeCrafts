@@ -1,102 +1,38 @@
 {
- 		"geode": "6.1.0",
-		"gd": {
-		        "win": "2.2091",
-		 	     "android": "2.2091",
-		        "ios": "2.2091"
+	"geode": "6.1.0",
+	"gd": {
+		"ios": "2.2091",
+		"win": "2.2091",
+		"android": "2.2091"
 	},
 	"id": "areskai2026.seizecrafts",
 	"name": "SeizeCrafts",
-	"version": "v2.0.0",
+	"version": "v1.0.0",
 	"developer": "Areskai2026",
-	"description": "A Mod Menu To Get Early Access To Delayed/ Previewed Features, Also Has Other Settings.",
+	"description": "A mod included with not officially released features, a hack menu, and editor tweaks",
 	"dependencies": {
-	"geode.node-ids": ">=1.24.1",
-		"dankmeme.globed2": ">=2.3.1"
-	},
-	"settings": {
-		"platform-settings": {
-			"type": "title",
-			"name": "Platform Settings"
+		"dankmeme.globed2": {
+			"version" ">=2.3.1",
+			"importance": "required"
 		},
-	"show-floating-button": {
-		"type": "bool",
-		"name": "Show Floating Menu Button",
-		"description": "You need this for iOS, on iPadOS It Depens weather you have a bluetooth keyboard or not.",
-		"default": true
-		},
-		"menu-scale": {
-			"type": "float",
-			"name": "Menu Button Scale",
-			"description": "Scales Down/Up the Menu Button",
-			"default": 1.0,
-			"min": 0.25,
-			"max": 4.0
-			},
-		"player": {
-			"type": "title",
-			"name": "Player"
-		},
-			"solid-trail": {
-				"type": "bool",
-				"name": "Solid Wave Trail",
-				"description": "makes the wave trail a solid color",
-				"default": false
-				},
-			"game-settings": {
-				"type": "title",
-				"name": "Game(v1.1.0)"
-			},
-		"practice-music": {
-			"type": "bool",
-			"name": "Practice Music Hack",
-			"description": "Enables Normal Music In Practice Mode",
-			"default": false
-		},
-		"music-customizer": {
-			"type": "bool",
-			"name": "Music Customizer",
-			"description": "Allows Changing Menu And Practice Music For Free",
-			"default": false
-		},
-		"auto-safe": {
-			"type": "bool",
-			"name": "Auto Safe Mode",
-			"description": "Saves Your Leaderboard Stats From Getting Deleted. Blocks Stat Gaining with cheats",
-	        "default": true
-	},
-		"safe-mode": {
-			"type": "bool",
-			"name": "Safe Mode",
-			"default": false
-		},
-		"v2.0.0": {
-			"type": "title",
-			"name": "Cheats(v2.0.0+)"
-		},
-		"speedhack": {
-			"type": "bool",
-			"name": "Speed Hack",
-			"description": "Speeds Up/Slows Down Your Game",
-			"default": false
-		},
-		"early-vs-mode": {
-			"type": "bool",
-			"name": "Versus Mode",
-			"default": true
+		"dankmeme.argon": {
+			"version": "v2.0.0-beta.1",
+			"importance": "required"
 		}
 	},
 		"links": {
+			"homepage": "https://github.io/SeizeCrafts/SeizeCrafts",
 			"source": "https://github.com/SeizeCrafts/SeizeCrafts",
-			"community": "https://discord.gg/rkwfxZMXzw",
-			"homepage": "https://SeizeCrafts.github.io/SeizeCrafts"
+			"community": "https://discord.gg/9XMMkmy93"
 		},
 		"tags": [
-			"gameplay",
-			"utility",
-			"cheat",
-			"enhancement",
-			"customization"
+			"Utility",
+			"Cheat",
+			"Enhancement",
+			"Online",
+			"Editor",
+			"Gameplay",
+			"Interface",
+			"Customization"
 		]
 }
-
