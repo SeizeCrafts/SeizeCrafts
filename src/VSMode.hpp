@@ -16,7 +16,7 @@ int bestPercent = 0;
 void recordAttempt(int percent) {
   if (percent < 0 || percent > 100)
     return;
-}
+
   if (attemptsUsed >= 3) {
     return;
   }
@@ -26,7 +26,6 @@ void recordAttempt(int percent) {
   if (percent > bestPercent) {
     bestPercent = percent;
   }
-}
 };
 
 enum class VSMatchPhase {
@@ -49,7 +48,7 @@ int getCurrentPlayerIndex() const {
   return currentPlayerIndex;
 }
   VSPlayer* getCurrentPlayer() {
-    if (player.empty()) {
+    if (players.empty()) {
       return nullptr;
     }
 
@@ -72,7 +71,7 @@ int getCurrentPlayerIndex() const {
 }
 
 void addPlayer(VSPlayer player) {
-  if (player.size() >= 8) {
+  if (players.size() >= 8) {
     return;
   }
   for (const auto& existingPlayer : players) {
@@ -80,7 +79,7 @@ void addPlayer(VSPlayer player) {
       return;
     }
   }
-  player.push_back(player);
+  players.push_back(player);
 }
 
 int getPlayerCount() const {
