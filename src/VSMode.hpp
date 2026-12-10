@@ -29,6 +29,11 @@ VSMatchPhase phase = VSMatchPhase::Lobby;
 int currentPlayerIndex = 0;
 
 void addPlayer(VSPlayer player) {
+  for (const auto& existingPlayer : players) {
+    if (existingPlayer.playerID == player.playerID) {
+      return;
+    }
+  }
   player.push_back(player);
 }
 
