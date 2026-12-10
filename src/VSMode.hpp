@@ -40,4 +40,7 @@ void addPlayer(VSPlayer player) {
   player.push_back(player);
 }
 
+int getPlayerCount() const {
+  return players.size();
+}
 };
