@@ -27,4 +27,9 @@ std::vector<VSPlayer> players;
 VSMatchPhase phase = VSMatchPhase::Lobby;
 
 int currentPlayerIndex = 0;
+
+void addPlayer(VSPlayer player) {
+  player.push_back(player);
+}
+
 };
