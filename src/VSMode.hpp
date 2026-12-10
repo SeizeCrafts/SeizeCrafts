@@ -39,8 +39,8 @@ struct VSMatch {
 std::vector<VSPlayer> players;
 
 VSMatchPhase phase = VSMatchPhase::Lobby;
-
 int currentPlayerIndex = 0;
+
 void nextTurn() {
   if (players.empty()) {
     return;
