@@ -45,7 +45,15 @@ void nextTurn() {
   if (players.empty()) {
     return;
   }
-
+int getCurrentPlayerIndex() const {
+  return currentPlayerIndex;
+}
+  VSPlayer* getCurrentPlayer() {
+    if (players.empty()) {
+      return nullptr;
+    }
+    return &players[currentPlayerIndex];
+  }
   currentPlayerIndex++;
 
   if (currentPlayerIndex >= players.size()) {
