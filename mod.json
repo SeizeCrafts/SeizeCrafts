@@ -16,7 +16,7 @@
 			"importance": "required"
 		},
 		"dankmeme.argon": {
-			"version": "v2.0.0-beta.1",
+			"version": ">=v2.0.0-beta.1",
 			"importance": "required"
 		}
 	},
