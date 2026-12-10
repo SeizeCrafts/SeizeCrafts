@@ -68,7 +68,7 @@ int getCurrentPlayerIndex() const {
   if (currentPlayerIndex >= players.size()) {
     currentPlayerIndex = 0;
   }
-}
+};
 
 void addPlayer(VSPlayer player) {
   if (players.size() >= 8) {
