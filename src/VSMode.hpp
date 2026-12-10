@@ -59,6 +59,10 @@ int getCurrentPlayerIndex() const {
 
     return &players[currentPlayerIndex];
   }
+
+  bool canStartMatch() const {
+    return players.size() >= 2;
+  }
   
   currentPlayerIndex++;
 
