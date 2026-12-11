@@ -36,11 +36,3 @@ jobs:
       - uses: geode-sdk/build-geode-mod-docker/merge@v1
         with:
           upload: true
-      - name: Upload to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v2.0.0
-          name: v2.0.0
-          files: build/*.geode
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
