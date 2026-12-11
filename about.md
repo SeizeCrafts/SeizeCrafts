@@ -1,16 +1,30 @@
 # SeizeCrafts
+This mod includes a Hack Menu, Editor Enhancement, UnOfficially Released Features, and a Editor Collab Feature all in a single mod!
 
-## Features
-- GD Customization Settings
-- Editor Collab(Coming v2)
-- Mod UI menu(Coming v2)
+## Platform Detection System
+This Mod Detects Your Platform To Add, Delet, And Configure Default Settings For You.
 
-## Dependencies
+## Versus Mode
+This Mod Includes Versus Mode.
+This Requires “Argon” To Verify Players To Join Matches/Servers.
+You May Customize Your Server If You Want.
 
-This Mod Currently Requires “Geode In Pause Menu” Mod For This To Work(This Will Be Removed In v2(Adds UI)).
+## Editor Enhancements
+The Editor Will Have A lot Of Diffrent Tweaks Included In This Mod.
 
-This Mod Needs “Node IDs” To Work.
+## Credits
+Special Thanks To. . .
+- PheePheee For Supporting Me
+- Myself For Actually Making This Mod
+- Globed For Having A Server I Could Use For My Versus Feature
+- Last And Not Least Tipp7 For Inspiring Me With A Cool Versus Mode Mechanic
 
-## Other Mods
+# Dependencies
+## Argon
+This Is Required To Authenticate Players.
 
-Check Out The Icon Gradients, Its makes your icon very cool
+## Globed
+This Is Required For Editor Collab And Versus Mode Servers.
+# Update Release(d) Date
+- v1.0.0 Released December 10th, Thursday 2026.
+- v1.1.0 Released __________ (__)(th/rd/nd/st), _________day 20__
