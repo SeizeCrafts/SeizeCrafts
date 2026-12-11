@@ -12,7 +12,7 @@
 	"description": "A mod included with not officially released features, a hack menu, and editor tweaks",
 	"dependencies": {
 		"dankmeme.globed2": {
-			"version" ">=2.3.1",
+			"version": ">=2.3.1",
 			"importance": "required"
 		},
 		"dankmeme.argon": {
