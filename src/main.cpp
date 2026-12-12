@@ -6,6 +6,7 @@
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 #include <algorithm>
+#include <SCAPI/SCAPI.hpp>
 
 using namespace geode::prelude;
 
