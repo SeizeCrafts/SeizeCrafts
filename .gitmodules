@@ -1,0 +1,3 @@
+[submodule "SCAPI"]
+	path = SCAPI
+	url = https://github.com/SeizeCrafts/SCAPI.git

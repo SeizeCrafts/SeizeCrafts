@@ -9,7 +9,7 @@
 	"name": "SeizeCrafts",
 	"version": "v1.0.0",
 	"developer": "Areskai2026",
-	"description": "A mod included with not officially released features, a hack menu, and editor tweaks",
+	"description": "SeizeCrafts Adds Versus Mode, Improved The Editor, And Others!",
 	"dependencies": {
 		"areskai2026.scapi": {
 			"version": ">=v1.0.0",
@@ -132,6 +132,21 @@
 		"multiplayer": {
 			"type": "title",
 			"name": "Multiplayer(Coming Soon!)"
+		},
+		"allow-room-invites": {
+			"type": "bool",
+			"name": "Allow Room Invites",
+			"default": true
+		},
+		"allow-friend-requests": {
+			"type": "bool",
+			"name": "Allow Friend Request",
+			"default": true
+		},
+		"max-friend-requests": {
+			"type": "int",
+			"name": "Max Friend Requests In Mailbox",
+			"default": 10
 		}
 	},
 		"links": {
