@@ -14,10 +14,6 @@
 		"areskai2026.scapi": {
 			"version": ">=v1.0.0",
 			"required": true
-		},
-		"dankmeme.globed2": {
-			"version": ">=v2.3.1",
-			"required": false
 		}
 	},
 	"settings": {
@@ -27,7 +23,7 @@
 		},
 		"speed-hack": {
 			"type": "float",
-			"name": "Speed Hack"
+			"name": "Speed Hack",
 			"description": "Speeds Up/Slows Down Your Game.(Some Things May Not Be Affected)",
 			"default": 1.0,
 			"min": 0.0001,
