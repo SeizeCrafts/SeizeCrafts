@@ -11,13 +11,131 @@
 	"developer": "Areskai2026",
 	"description": "A mod included with not officially released features, a hack menu, and editor tweaks",
 	"dependencies": {
-		"dankmeme.globed2": {
-			"version": ">=2.3.1",
-			"importance": "required"
+		"areskai2026.scapi": {
+			"version": ">=v1.0.0",
+			"required": true
 		},
-		"dankmeme.argon": {
-			"version": ">=v2.0.0-beta.1",
-			"importance": "required"
+		"dankmeme.globed2": {
+			"version": ">=v2.3.1",
+			"required": false
+		}
+	},
+	"settings": {
+		"seizecrafts": {
+			"type": "title",
+			"name": "SeizeCrafts"
+		},
+		"speed-hack": {
+			"type": "float",
+			"name": "Speed Hack"
+			"description": "Speeds Up/Slows Down Your Game.(Some Things May Not Be Affected)",
+			"default": 1.0,
+			"min": 0.0001,
+			"max": 1000000
+		},
+		"speed-hack-toggle": {
+			"type": "bool",
+			"name": "Speed Hack On/Off",
+			"description": "Toggle Speedhack",
+			"default": false
+		},
+		"bypasses": {
+			"type": "title",
+			"name": "Bypass"
+		},
+		"unlock-icons": {
+			"type": "bool",
+			"name": "Unlock All Icons",
+			"description": "Unlocks Every Icon Without Needing To Gain Achievements",
+			"default": false
+		},
+		"unlock-gaunlets": {
+			"type": "bool",
+			"name": "Unlock All Gauntlets",
+			"description": "Unlocks Every Gauntlet Without Needing Keys/Achievements.",
+			"default": false
+		},
+		"unlock-vaults": {
+			"type": "bool",
+			"name": "Unlock All Vaults",
+			"description": "....You dont need anymore bro.",
+			"default": false
+		},
+		"unlock-paths": {
+			"type": "bool",
+			"name": "Unlock All Paths",
+			"default": false
+		},
+		"player-profiles": {
+			"type": "title",
+			"name": "Player Profile"
+		},
+		"id-visibility": {
+			"type": "string",
+			"name": "Who Can See Your ID?",
+			"one-of": [
+				"Nobody",
+				"Specific People(Recommended)",
+				"Friends",
+				"Everyone(Unsecure!)"
+			],
+			"default": "Specific People(Recommended)"
+		},
+		"appeals-warnings": {
+			"type": "title",
+			"name": "Appeals/Warnings"
+		},
+		"wrn-notice": {
+			"type": "bool",
+			"name": "Enable Warning Notifications",
+			"default": true
+		},
+		"sw-wrn-dets": {
+			"type": "bool",
+			"name": "Show Warning Details",
+			"default": true
+		},
+		"wrn-notice-sty": {
+			"type": "string",
+			"name": "Warning Notification Style",
+			"one-of": [
+				"SCAPI(Galaxy)",
+				"Geometry Dash",
+				"Metal",
+				"Gold",
+				"Diamond",
+				"Minecraft",
+				"Geode"
+			],
+			"default": "SCAPI(Galaxy)"
+		},
+		"apl-rsn": {
+			"type": "string",
+			"name": "Appeal Reason",
+			"default": ""
+		},
+		"sw-bn-his": {
+			"type": "bool",
+			"name": "Show Ban History",
+			"default": false
+		},
+		"notice-vol": {
+			"type": "float",
+			"name": "Notification Volume",
+			"default": 1.0,
+			"min": 0.0,
+			"max": 100.0
+		},
+		"max-notice": {
+			"type": "int",
+			"name": "Max Notifications",
+			"default": 1,
+			"min": 0,
+			"max": 10
+		},
+		"multiplayer": {
+			"type": "title",
+			"name": "Multiplayer(Coming Soon!)"
 		}
 	},
 		"links": {
